@@ -5,14 +5,21 @@ import { Monitor, Moon, Sun } from '@lucide/astro';
 <div
 	class="theme-toggle"
 	role="group"
-	aria-label="颜色模式"
+	aria-label="显示偏好"
+	data-i18n-aria-label-zh="显示偏好"
+	data-i18n-aria-label-en="Display preferences"
 	data-theme-toggle
 >
+	<slot />
 	<button
 		class="theme-mode-button"
 		type="button"
 		aria-label="浅色模式"
 		title="浅色模式"
+		data-i18n-aria-label-zh="浅色模式"
+		data-i18n-aria-label-en="Light mode"
+		data-i18n-title-zh="浅色模式"
+		data-i18n-title-en="Light mode"
 		data-theme-option="light"
 	>
 		<Sun class="theme-toggle-icon" size={15} stroke-width={1.8} aria-hidden="true" />
@@ -22,6 +29,10 @@ import { Monitor, Moon, Sun } from '@lucide/astro';
 		type="button"
 		aria-label="深色模式"
 		title="深色模式"
+		data-i18n-aria-label-zh="深色模式"
+		data-i18n-aria-label-en="Dark mode"
+		data-i18n-title-zh="深色模式"
+		data-i18n-title-en="Dark mode"
 		data-theme-option="dark"
 	>
 		<Moon class="theme-toggle-icon" size={15} stroke-width={1.8} aria-hidden="true" />
@@ -31,6 +42,10 @@ import { Monitor, Moon, Sun } from '@lucide/astro';
 		type="button"
 		aria-label="跟随系统"
 		title="跟随系统"
+		data-i18n-aria-label-zh="跟随系统"
+		data-i18n-aria-label-en="Use system theme"
+		data-i18n-title-zh="跟随系统"
+		data-i18n-title-en="Use system theme"
 		data-theme-option="system"
 	>
 		<Monitor class="theme-toggle-icon" size={15} stroke-width={1.8} aria-hidden="true" />

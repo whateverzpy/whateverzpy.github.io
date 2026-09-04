@@ -33,4 +33,34 @@
 		@apply outline-2 outline-offset-2;
 		outline-color: var(--site-focus);
 	}
+
+	[data-language-copy="en"] {
+		display: none !important;
+	}
+
+	:root[data-language="en"] [data-language-copy="zh"] {
+		display: none !important;
+	}
+
+	:root[data-language="en"] [data-language-copy="en"] {
+		display: inline !important;
+	}
+
+	[data-content-version] {
+		display: none;
+	}
+
+	[data-content-version][data-content-default] {
+		display: block;
+	}
+
+	:root[data-language="zh"] [data-content-group][data-has-zh="true"] > [data-content-default],
+	:root[data-language="en"] [data-content-group][data-has-en="true"] > [data-content-default] {
+		display: none;
+	}
+
+	:root[data-language="zh"] [data-content-group][data-has-zh="true"] > [data-content-version="zh"],
+	:root[data-language="en"] [data-content-group][data-has-en="true"] > [data-content-version="en"] {
+		display: block;
+	}
 }

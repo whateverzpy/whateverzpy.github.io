@@ -1,54 +1,94 @@
 ---
 import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
+import LocalizedDate from '../../components/LocalizedDate.astro';
+import LocalizedText from '../../components/LocalizedText.astro';
 import Layout from '../../layouts/Layout.astro';
+import { groupLocalizedEntries, selectLocalizedEntry } from '../../utils/localizedContent';
 
 export async function getStaticPaths() {
 	const docs = (await getCollection('docs', ({ data }) => !data.draft)).sort((a, b) =>
 		a.id.localeCompare(b.id),
 	);
+	const groups = groupLocalizedEntries(docs);
 
-	return docs.map((doc, index) => ({
-		params: { id: doc.id },
-		props: {
-			doc,
-			previousDoc: docs[index - 1],
-			nextDoc: docs[index + 1],
-		},
-	}));
+	return docs.map((doc) => {
+		const groupIndex = groups.findIndex((group) =>
+			group.entries.some((entry) => entry.id === doc.id),
+		);
+		const group = groups[groupIndex];
+		const previousGroup = groups[groupIndex - 1];
+		const nextGroup = groups[groupIndex + 1];
+
+		return {
+			params: { id: doc.id },
+			props: {
+				doc,
+				alternateDoc: group.entries.find((entry) => entry.id !== doc.id),
+				previousDoc: previousGroup
+					? selectLocalizedEntry(previousGroup, doc.data.language)
+					: undefined,
+				nextDoc: nextGroup
+					? selectLocalizedEntry(nextGroup, doc.data.language)
+					: undefined,
+			},
+		};
+	});
 }
 
-const { doc, previousDoc, nextDoc } = Astro.props;
+const { doc, alternateDoc, previousDoc, nextDoc } = Astro.props;
 const { Content } = await render(doc);
-
-const formatDate = (date: Date) =>
-	date.toLocaleDateString('zh-CN', {
-		year: 'numeric',
-		month: 'long',
-		day: 'numeric',
-	});
 
 const category = 'Docs';
 ---
 
-<Layout title={`${doc.data.title} | ZlogPro`} description={doc.data.description}>
-	<article class="page-section" data-pagefind-body data-pagefind-filter="section:Docs">
+<Layout
+	title={`${doc.data.title} | ZlogPro`}
+	description={doc.data.description}
+	contentLanguage={doc.data.language}
+	alternateLanguage={alternateDoc?.data.language}
+	alternateLanguageUrl={alternateDoc ? `/docs/${alternateDoc.id}/` : undefined}
+>
+	<article
+		class="page-section"
+		lang={doc.data.language}
+		data-pagefind-body
+		data-pagefind-filter="section:Docs"
+		data-pagefind-meta={`language:${doc.data.language}`}
+	>
+		{doc.data.translationKey && (
+			<span
+				hidden
+				data-pagefind-meta={`translationKey:${doc.data.translationKey}`}
+				data-pagefind-ignore="index"
+			></span>
+		)}
 		<a class="article-back-link" href="/docs/">Docs</a>
 		<header class="article-header">
 			<p class="page-kicker" data-pagefind-filter="category" data-pagefind-meta="category">{category}</p>
 			<h1 class="article-title" data-pagefind-meta="title">{doc.data.title}</h1>
 			<p class="article-dek" data-pagefind-meta="description">{doc.data.description}</p>
 			<div class="article-meta">
-				<time datetime={doc.data.pubDate.toISOString()} data-pagefind-meta="published">
-					{formatDate(doc.data.pubDate)}
-				</time>
+				<LocalizedDate date={doc.data.pubDate} pagefindMeta="published" />
 				{doc.data.updatedDate && (
-					<span data-pagefind-meta="updated">更新于 {formatDate(doc.data.updatedDate)}</span>
+					<span>
+						<LocalizedDate
+							date={doc.data.updatedDate}
+							prefixZh="更新于 "
+							prefixEn="Updated "
+							pagefindMeta="updated"
+						/>
+					</span>
 				)}
 				{doc.data.author && <span data-pagefind-meta="author">{doc.data.author}</span>}
 			</div>
 			{doc.data.tags.length > 0 && (
-				<ul class="tag-list" aria-label="标签">
+				<ul
+					class="tag-list"
+					aria-label="标签"
+					data-i18n-aria-label-zh="标签"
+					data-i18n-aria-label-en="Tags"
+				>
 					{doc.data.tags.map((tag) => (
 						<li class="tag" data-pagefind-filter="tag" data-pagefind-meta="tags">{tag}</li>
 					))}
@@ -69,16 +109,22 @@ const category = 'Docs';
 		<div class="prose-content">
 			<Content />
 		</div>
-		<nav class="article-nav" aria-label="相邻文档">
+		<nav
+			class="article-nav"
+			aria-label="相邻文档"
+			data-i18n-aria-label-zh="相邻文档"
+			data-i18n-aria-label-en="Adjacent documents"
+			data-pagefind-ignore="all"
+		>
 			{previousDoc ? (
 				<a href={`/docs/${previousDoc.id}/`}>
-					<span>上一节</span>
+					<span><LocalizedText zh="上一节" en="Previous document" /></span>
 					<strong>{previousDoc.data.title}</strong>
 				</a>
 			) : <span></span>}
 			{nextDoc ? (
 				<a href={`/docs/${nextDoc.id}/`}>
-					<span>下一节</span>
+					<span><LocalizedText zh="下一节" en="Next document" /></span>
 					<strong>{nextDoc.data.title}</strong>
 				</a>
 			) : <span></span>}

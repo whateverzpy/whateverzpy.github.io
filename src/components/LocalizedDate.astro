@@ -1,0 +1,38 @@
+---
+import LocalizedText from './LocalizedText.astro';
+
+interface Props {
+	date: Date;
+	prefixZh?: string;
+	prefixEn?: string;
+	pagefindMeta?: 'published' | 'updated';
+}
+
+const {
+	date,
+	prefixZh = '',
+	prefixEn = '',
+	pagefindMeta,
+} = Astro.props;
+
+const isoDate = date.toISOString().slice(0, 10);
+const zhDate = date.toLocaleDateString('zh-CN', {
+	year: 'numeric',
+	month: 'long',
+	day: 'numeric',
+});
+const enDate = date.toLocaleDateString('en-US', {
+	year: 'numeric',
+	month: 'long',
+	day: 'numeric',
+});
+const pagefindMetadata = pagefindMeta ? `${pagefindMeta}:${isoDate}` : undefined;
+---
+
+<time
+	datetime={date.toISOString()}
+	data-pagefind-meta={pagefindMetadata}
+	data-pagefind-ignore={pagefindMeta ? 'index' : undefined}
+>
+	<LocalizedText zh={`${prefixZh}${zhDate}`} en={`${prefixEn}${enDate}`} />
+</time>

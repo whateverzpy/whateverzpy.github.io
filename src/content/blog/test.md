@@ -9,6 +9,8 @@ tags:
   - Markdown
   - Test
 draft: false
+language: zh-CN
+translationKey: markdown-rendering-test
 heroImage: "./hero-test.png"
 ---
 

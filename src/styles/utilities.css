@@ -25,8 +25,9 @@
 	}
 
 	.section-heading {
-		@apply m-0 text-xl font-semibold leading-tight tracking-normal;
+		@apply m-0 text-xl font-medium leading-tight tracking-normal;
 		color: var(--site-text);
+		font-family: var(--font-serif);
 	}
 
 	.text-link {
@@ -76,8 +77,9 @@
 	.hero-heading,
 	.page-heading,
 	.article-title {
-		@apply m-0 max-w-[760px] text-balance font-semibold tracking-normal;
+		@apply m-0 max-w-[760px] text-balance font-medium tracking-normal;
 		color: var(--site-text);
+		font-family: var(--font-serif);
 	}
 
 	.hero-heading {

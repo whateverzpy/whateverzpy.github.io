@@ -1,42 +1,43 @@
 ---
 import { getCollection } from 'astro:content';
+import LocalizedEntry from '../../components/LocalizedEntry.astro';
+import LocalizedText from '../../components/LocalizedText.astro';
 import Layout from '../../layouts/Layout.astro';
+import { groupLocalizedEntries } from '../../utils/localizedContent';
 
-const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+const posts = groupLocalizedEntries(
+	(await getCollection('blog', ({ data }) => !data.draft)).sort(
+		(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+	),
 );
 
-const formatDate = (date: Date) =>
-	date.toLocaleDateString('zh-CN', {
-		year: 'numeric',
-		month: 'long',
-		day: 'numeric',
-	});
 ---
 
-<Layout title="Blog | ZlogPro" description="ZlogPro 的博客文章">
+<Layout
+	title="文章 | ZlogPro"
+	titleEn="Blog | ZlogPro"
+	description="ZlogPro 的博客文章"
+	descriptionEn="Blog posts from ZlogPro"
+>
 	<section class="page-section article-header">
 		<p class="page-kicker">Blog</p>
-		<h1 class="page-heading">文章</h1>
+		<h1 class="page-heading"><LocalizedText zh="文章" en="Blog" /></h1>
 		<p class="page-description">
-			按时间整理的博客文章，记录项目过程、技术试验和阶段性思考。
+			<LocalizedText
+				zh="按时间整理的博客文章，记录项目过程、技术试验和阶段性思考。"
+				en="Chronological notes on projects, technical experiments, and work in progress."
+			/>
 		</p>
 	</section>
 
-	<section class="entry-list" aria-label="文章列表">
-		{posts.map((post) => (
-			<a class="entry-row" href={`/blog/${post.id}/`}>
-				<span class="entry-row-date">{formatDate(post.data.pubDate)}</span>
-				<span class="entry-row-body">
-					<strong class="entry-title">{post.data.title}</strong>
-					<small class="entry-summary">{post.data.description}</small>
-					{post.data.tags.length > 0 && (
-						<span class="inline-tag-list" aria-label="标签">
-							{post.data.tags.map((tag) => <span>{tag}</span>)}
-						</span>
-					)}
-				</span>
-			</a>
+	<section
+		class="entry-list"
+		aria-label="文章列表"
+		data-i18n-aria-label-zh="文章列表"
+		data-i18n-aria-label-en="Blog posts"
+	>
+		{posts.map((group) => (
+			<LocalizedEntry entries={group.entries} pathPrefix="/blog" mode="row" meta="date" />
 		))}
 	</section>
 </Layout>

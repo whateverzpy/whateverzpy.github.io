@@ -40,6 +40,27 @@ const languageNames = Object.fromEntries(
 			return languageNames[normalized] ?? language;
 		};
 
+		const getInterfaceLanguage = () => document.documentElement.dataset.language === 'en' ? 'en' : 'zh';
+
+		const setButtonLabel = (button, state = 'idle') => {
+			const codeLanguage = button.dataset.codeLanguage ?? 'text';
+			const interfaceLanguage = getInterfaceLanguage();
+			const labels = interfaceLanguage === 'en'
+				? {
+					idle: `Copy ${codeLanguage} code`,
+					copied: 'Copied',
+					error: 'Copy failed',
+				}
+				: {
+					idle: `复制 ${codeLanguage} 代码`,
+					copied: '已复制',
+					error: '复制失败',
+				};
+			const label = labels[state] ?? labels.idle;
+			button.setAttribute('aria-label', label);
+			button.setAttribute('title', label);
+		};
+
 		const setButtonIcon = (button, iconName) => {
 			const template = document.getElementById(`code-copy-${iconName}-icon`);
 			const fallbackTemplate = document.getElementById('code-copy-icon');
@@ -99,8 +120,8 @@ const languageNames = Object.fromEntries(
 				const button = document.createElement('button');
 				button.type = 'button';
 				button.className = 'code-copy-button';
-				button.setAttribute('aria-label', `复制 ${language} 代码`);
-				button.setAttribute('title', `复制 ${language} 代码`);
+				button.dataset.codeLanguage = language;
+				setButtonLabel(button);
 				setButtonIcon(button, '');
 
 				let resetTimer;
@@ -108,14 +129,12 @@ const languageNames = Object.fromEntries(
 					window.clearTimeout(resetTimer);
 					const copied = await copyText(code.textContent ?? '');
 					button.dataset.state = copied ? 'copied' : 'error';
-					button.setAttribute('aria-label', copied ? '已复制' : '复制失败');
-					button.setAttribute('title', copied ? '已复制' : '复制失败');
+					setButtonLabel(button, copied ? 'copied' : 'error');
 					setButtonIcon(button, copied ? 'success' : 'error');
 
 					resetTimer = window.setTimeout(() => {
 						delete button.dataset.state;
-						button.setAttribute('aria-label', `复制 ${language} 代码`);
-						button.setAttribute('title', `复制 ${language} 代码`);
+						setButtonLabel(button);
 						setButtonIcon(button, '');
 					}, 1800);
 				});
@@ -131,5 +150,11 @@ const languageNames = Object.fromEntries(
 		} else {
 			enhanceCodeBlocks();
 		}
+
+		window.addEventListener('zlogpro:language-change', () => {
+			for (const button of document.querySelectorAll('.code-copy-button')) {
+				setButtonLabel(button, button.dataset.state ?? 'idle');
+			}
+		});
 	})();
 </script>

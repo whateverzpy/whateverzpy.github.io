@@ -1,35 +1,42 @@
 ---
 import { getCollection } from 'astro:content';
+import LocalizedEntry from '../../components/LocalizedEntry.astro';
+import LocalizedText from '../../components/LocalizedText.astro';
 import Layout from '../../layouts/Layout.astro';
+import { groupLocalizedEntries } from '../../utils/localizedContent';
 
-const docs = (await getCollection('docs', ({ data }) => !data.draft)).sort((a, b) =>
-	a.id.localeCompare(b.id),
+const docs = groupLocalizedEntries(
+	(await getCollection('docs', ({ data }) => !data.draft)).sort((a, b) =>
+		a.id.localeCompare(b.id),
+	),
 );
 ---
 
-<Layout title="Docs | ZlogPro" description="ZlogPro 的文档与参考材料">
+<Layout
+	title="文档 | ZlogPro"
+	titleEn="Docs | ZlogPro"
+	description="ZlogPro 的文档与参考材料"
+	descriptionEn="Documentation and reference material from ZlogPro"
+>
 	<section class="page-section article-header">
 		<p class="page-kicker">Docs</p>
-		<h1 class="page-heading">文档</h1>
+		<h1 class="page-heading"><LocalizedText zh="文档" en="Docs" /></h1>
 		<p class="page-description">
-			面向复用和查阅的文档区，收纳更稳定的说明、指南和项目参考。
+			<LocalizedText
+				zh="面向复用和查阅的文档区，收纳更稳定的说明、指南和项目参考。"
+				en="Reusable documentation for durable explanations, guides, and project references."
+			/>
 		</p>
 	</section>
 
-	<section class="entry-list" aria-label="文档列表">
-		{docs.map((doc) => (
-			<a class="entry-row" href={`/docs/${doc.id}/`}>
-				<span class="entry-row-date">{doc.id}</span>
-				<span class="entry-row-body">
-					<strong class="entry-title">{doc.data.title}</strong>
-					<small class="entry-summary">{doc.data.description}</small>
-					{doc.data.tags.length > 0 && (
-						<span class="inline-tag-list" aria-label="标签">
-							{doc.data.tags.map((tag) => <span>{tag}</span>)}
-						</span>
-					)}
-				</span>
-			</a>
+	<section
+		class="entry-list"
+		aria-label="文档列表"
+		data-i18n-aria-label-zh="文档列表"
+		data-i18n-aria-label-en="Documentation list"
+	>
+		{docs.map((group) => (
+			<LocalizedEntry entries={group.entries} pathPrefix="/docs" mode="row" meta="id" />
 		))}
 	</section>
 </Layout>

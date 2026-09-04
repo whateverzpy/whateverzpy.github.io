@@ -30,6 +30,12 @@
 		@apply mt-11 mb-4 text-2xl leading-snug;
 	}
 
+	.prose-content h1,
+	.prose-content h2 {
+		font-family: var(--font-serif);
+		font-weight: 500;
+	}
+
 	.prose-content h3 {
 		@apply mt-9 mb-3 text-xl leading-snug;
 	}
@@ -76,6 +82,8 @@
 		background: var(--site-code-bg);
 		border: 1px solid var(--site-border);
 		font-family: var(--font-mono);
+		font-feature-settings: "calt" 1, "liga" 1;
+		font-variant-ligatures: contextual common-ligatures;
 	}
 
 	.prose-content .katex-display {
@@ -150,9 +158,14 @@
 	}
 
 	.prose-content blockquote {
-		@apply border-l-2 pl-5 italic;
+		@apply border-l-2 pl-5;
 		border-color: var(--site-border-strong);
 		color: var(--site-text-muted);
+		font-family: var(--font-serif);
+		font-size: 1.05em;
+		font-style: italic;
+		font-synthesis: style;
+		line-height: 1.9;
 	}
 
 	.prose-content hr {

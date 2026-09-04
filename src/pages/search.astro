@@ -1,5 +1,6 @@
 ---
 import { Search } from '@lucide/astro';
+import LocalizedText from '../components/LocalizedText.astro';
 import Layout from '../layouts/Layout.astro';
 
 const categories = [
@@ -8,33 +9,51 @@ const categories = [
 ];
 ---
 
-<Layout title="搜索 | ZlogPro" description="搜索 ZlogPro 的博客文章与项目文档">
+<Layout
+	title="搜索 | ZlogPro"
+	titleEn="Search | ZlogPro"
+	description="搜索 ZlogPro 的博客文章与项目文档"
+	descriptionEn="Search ZlogPro blog posts and project documentation"
+>
 	<section class="page-section article-header" data-pagefind-ignore="all">
 		<p class="page-kicker">Search</p>
 		<div class="search-heading-row">
 			<Search size={28} stroke-width={1.7} aria-hidden="true" />
-			<h1 class="page-heading">全站搜索</h1>
+			<h1 class="page-heading"><LocalizedText zh="全站搜索" en="Search" /></h1>
 		</div>
 		<p class="page-description">
-			输入关键词检索已发布的 Blog 与 Docs 内容，包括正文、标题、摘要、标签、作者和日期。
+			<LocalizedText
+				zh="输入关键词检索已发布的 Blog 与 Docs 内容，包括正文、标题、摘要、标签、作者和日期。"
+				en="Search published Blog and Docs content by body text, title, summary, tag, author, or date."
+			/>
 		</p>
 	</section>
 
-	<section class="search-panel" aria-label="全站搜索" data-pagefind-ignore="all">
+	<section
+		class="search-panel"
+		aria-label="全站搜索"
+		data-i18n-aria-label-zh="全站搜索"
+		data-i18n-aria-label-en="Search site"
+		data-pagefind-ignore="all"
+	>
 		<div class="search-form">
 			<Search class="search-form-icon" size={18} stroke-width={1.8} aria-hidden="true" />
-			<label class="sr-only" for="site-search">全站搜索</label>
+			<label class="sr-only" for="site-search"><LocalizedText zh="全站搜索" en="Search site" /></label>
 			<input
 				id="site-search"
 				class="search-input"
 				type="search"
 				name="q"
 				placeholder="搜索文章、文档、作者或日期..."
+				data-i18n-placeholder-zh="搜索文章、文档、作者或日期..."
+				data-i18n-placeholder-en="Search posts, docs, authors, or dates..."
 				autocomplete="off"
 				autofocus
 			/>
 		</div>
-		<p class="search-summary" data-search-summary>输入时将显示搜索结果。</p>
+		<p class="search-summary" data-search-summary>
+			<LocalizedText zh="输入时将显示搜索结果。" en="Search results will appear as you type." />
+		</p>
 		<div class="search-results" data-search-results></div>
 	</section>
 
@@ -55,6 +74,29 @@ const categories = [
 		const url = new URL(window.location.href);
 		let pagefind;
 		let lastSearchId = 0;
+		const messages = {
+			zh: {
+				idle: '输入时将显示搜索结果。',
+				empty: (query) => `没有找到与“${query}”相关的结果。`,
+				found: (count, query) => `找到 ${count} 个与“${query}”相关的结果。`,
+				searching: (query) => `正在搜索“${query}”...`,
+				unavailable: '搜索索引尚未生成。请先运行项目构建命令。',
+				updated: '更新于 ',
+				other: '其他',
+			},
+			en: {
+				idle: 'Search results will appear as you type.',
+				empty: (query) => `No results found for “${query}”.`,
+				found: (count, query) => `Found ${count} result${count === 1 ? '' : 's'} for “${query}”.`,
+				searching: (query) => `Searching for “${query}”...`,
+				unavailable: 'The search index is unavailable. Run the project build command first.',
+				updated: 'Updated ',
+				other: 'Other',
+			},
+		};
+
+		const getLanguage = () => document.documentElement.dataset.language === 'en' ? 'en' : 'zh';
+		const getMessages = () => messages[getLanguage()];
 
 		const setSummary = (message) => {
 			if (summary) summary.textContent = message;
@@ -72,12 +114,45 @@ const categories = [
 			return matched?.key ?? 'Other';
 		};
 
-		const getCategoryLabel = (key) => categoryConfig.get(key)?.label ?? key;
+		const getCategoryLabel = (key) => categoryConfig.get(key)?.label
+			?? (key === 'Other' ? getMessages().other : key);
 
 		const getCategoryOrder = (key) => categoryConfig.get(key)?.order ?? categories.length;
 
+		const formatDate = (value) => {
+			if (!value) return '';
+			const date = new Date(`${value}T00:00:00`);
+			if (Number.isNaN(date.valueOf())) return value;
+			return date.toLocaleDateString(getLanguage() === 'en' ? 'en-US' : 'zh-CN', {
+				year: 'numeric',
+				month: 'long',
+				day: 'numeric',
+			});
+		};
+
 		const getResultMeta = (meta) => {
-			return [meta.published, meta.updated, meta.author, meta.tags].filter(Boolean).join(' / ');
+			const published = formatDate(meta.published);
+			const updated = meta.updated ? `${getMessages().updated}${formatDate(meta.updated)}` : '';
+			return [published, updated, meta.author, meta.tags].filter(Boolean).join(' / ');
+		};
+
+		const selectLocalizedResults = (loadedResults) => {
+			const preferredLanguage = getLanguage() === 'en' ? 'en' : 'zh-CN';
+			const groupedResults = new Map();
+
+			for (const data of loadedResults) {
+				const translationKey = data.meta?.translationKey ?? data.meta?.translationkey;
+				const key = translationKey
+					? `${getCategory(data)}:${translationKey}`
+					: data.url;
+				const candidates = groupedResults.get(key) ?? [];
+				candidates.push(data);
+				groupedResults.set(key, candidates);
+			}
+
+			return [...groupedResults.values()].map((candidates) =>
+				candidates.find((data) => data.meta?.language === preferredLanguage) ?? candidates[0]
+			);
 		};
 
 		const createResultItem = (data) => {
@@ -87,6 +162,7 @@ const categories = [
 			const title = document.createElement('a');
 			title.className = 'search-result-title';
 			title.href = data.url;
+			title.lang = data.meta?.language ?? 'zh-CN';
 			title.textContent = data.meta?.title || data.title || data.url;
 			item.append(title);
 
@@ -101,6 +177,7 @@ const categories = [
 			if (data.excerpt) {
 				const excerpt = document.createElement('p');
 				excerpt.className = 'search-result-excerpt';
+				excerpt.lang = data.meta?.language ?? 'zh-CN';
 				excerpt.innerHTML = data.excerpt;
 				item.append(excerpt);
 			}
@@ -112,16 +189,16 @@ const categories = [
 			clearResults();
 
 			if (!query) {
-				setSummary('输入时将显示搜索结果。');
+				setSummary(getMessages().idle);
 				return;
 			}
 
 			if (loadedResults.length === 0) {
-				setSummary(`没有找到与“${query}”相关的结果。`);
+				setSummary(getMessages().empty(query));
 				return;
 			}
 
-			setSummary(`找到 ${loadedResults.length} 个与“${query}”相关的结果。`);
+			setSummary(getMessages().found(loadedResults.length, query));
 
 			const grouped = loadedResults.reduce((groups, data) => {
 				const category = getCategory(data);
@@ -175,7 +252,7 @@ const categories = [
 				return;
 			}
 
-			setSummary(`正在搜索“${query}”...`);
+			setSummary(getMessages().searching(query));
 			clearResults();
 
 			try {
@@ -183,9 +260,9 @@ const categories = [
 				const result = await search.search(query);
 				const loadedResults = await Promise.all(result.results.map((item) => item.data()));
 				if (searchId !== lastSearchId) return;
-				renderResults(query, loadedResults);
+				renderResults(query, selectLocalizedResults(loadedResults));
 			} catch {
-				setSummary('搜索索引尚未生成。请先运行项目构建命令。');
+				setSummary(getMessages().unavailable);
 			}
 		};
 
@@ -200,6 +277,7 @@ const categories = [
 		if (input) {
 			input.value = url.searchParams.get('q') ?? '';
 			input.addEventListener('input', debounce(runSearch));
+			window.addEventListener('zlogpro:language-change', runSearch);
 			runSearch();
 		}
 	</script>

@@ -10,6 +10,8 @@ const baseSchema = z.object({
 	author: z.string().optional(),
 	tags: z.array(z.string()).default([]),
 	draft: z.boolean().default(false),
+	language: z.enum(['zh-CN', 'en']).default('zh-CN'),
+	translationKey: z.string().min(1).optional(),
 });
 
 const blog = defineCollection({

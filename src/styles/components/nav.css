@@ -68,6 +68,10 @@
 		color: var(--site-text);
 	}
 
+	.language-mode-button {
+		border-color: var(--site-border);
+	}
+
 	:root[data-theme-mode="light"] .theme-mode-button[data-theme-option="light"],
 	:root[data-theme-mode="dark"] .theme-mode-button[data-theme-option="dark"],
 	:root[data-theme-mode="system"] .theme-mode-button[data-theme-option="system"] {
@@ -78,5 +82,23 @@
 
 	.theme-toggle-icon {
 		@apply block;
+	}
+
+	@media (max-width: 30rem) {
+		.site-nav {
+			@apply gap-2 px-4;
+		}
+
+		.site-nav-actions {
+			@apply gap-1;
+		}
+
+		.site-nav-link {
+			@apply px-2;
+		}
+
+		.theme-mode-button {
+			@apply w-6;
+		}
 	}
 }

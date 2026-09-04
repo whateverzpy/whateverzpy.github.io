@@ -1,0 +1,62 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import LocalizedDate from './LocalizedDate.astro';
+
+type Entry = CollectionEntry<'blog'> | CollectionEntry<'docs'>;
+
+interface Props {
+	entries: Entry[];
+	pathPrefix: '/blog' | '/docs';
+	mode: 'compact' | 'row';
+	meta: 'date' | 'id';
+}
+
+const { entries, pathPrefix, mode, meta } = Astro.props;
+const fallback = entries.find((entry) => entry.data.language === 'zh-CN') ?? entries[0];
+const hasZh = entries.some((entry) => entry.data.language === 'zh-CN');
+const hasEn = entries.some((entry) => entry.data.language === 'en');
+---
+
+<div
+	data-content-group
+	data-has-zh={hasZh ? 'true' : undefined}
+	data-has-en={hasEn ? 'true' : undefined}
+>
+	{entries.map((entry) => (
+		<div
+			data-content-version={entry.data.language === 'en' ? 'en' : 'zh'}
+			data-content-default={entry.id === fallback.id ? 'true' : undefined}
+			lang={entry.data.language}
+		>
+			{mode === 'compact' ? (
+				<a class="compact-entry" href={`${pathPrefix}/${entry.id}/`}>
+					<span class="entry-meta">
+						{meta === 'date' ? <LocalizedDate date={entry.data.pubDate} /> : entry.id}
+					</span>
+					<strong class="entry-title">{entry.data.title}</strong>
+					<small class="entry-summary">{entry.data.description}</small>
+				</a>
+			) : (
+				<a class="entry-row" href={`${pathPrefix}/${entry.id}/`}>
+					<span class="entry-row-date">
+						{meta === 'date' ? <LocalizedDate date={entry.data.pubDate} /> : entry.id}
+					</span>
+					<span class="entry-row-body">
+						<strong class="entry-title">{entry.data.title}</strong>
+						<small class="entry-summary">{entry.data.description}</small>
+						{entry.data.tags.length > 0 && (
+							<span
+								class="inline-tag-list"
+								aria-label="标签"
+								data-i18n-aria-label-zh="标签"
+								data-i18n-aria-label-en="Tags"
+							>
+								{entry.data.tags.map((tag) => <span>{tag}</span>)}
+							</span>
+						)}
+					</span>
+				</a>
+			)}
+		</div>
+	))}
+</div>
