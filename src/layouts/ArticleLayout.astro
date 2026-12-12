@@ -1,0 +1,109 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import CoverImage from '../components/CoverImage.astro';
+import Layout from './Layout.astro';
+import CodeBlockEnhancer from '../components/CodeBlockEnhancer.astro';
+import LocalizedDate from '../components/LocalizedDate.astro';
+import LocalizedText from '../components/LocalizedText.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import { searchAliases } from '../data/search-topics';
+import '../styles/article.css';
+
+type Entry = CollectionEntry<'blog'> | CollectionEntry<'docs'>;
+interface Props {
+	entry: Entry;
+	alternate?: Entry;
+	previous?: Entry;
+	next?: Entry;
+}
+
+const { entry, alternate, previous, next } = Astro.props;
+const { data, collection } = entry;
+const { Content, headings } = await render(entry);
+const blog = collection === 'blog';
+const category = blog ? 'Blog' : 'Docs';
+const archive = `/${collection}/`;
+
+// MDX renders on demand at build time. Plain Markdown already has its HTML.
+const html = entry.rendered?.html;
+const hasCode = html === undefined || /<(?:code|pre|kbd|samp)\b/.test(html);
+const needsCopy = html?.includes('<pre') ?? true;
+const needsMath = html?.includes('class="katex') ?? true;
+---
+
+<Layout
+	title={`${data.title} | ZlogPro`}
+	description={data.description}
+	contentLanguage={data.language}
+	hasCode={hasCode}
+	alternateLanguage={alternate?.data.language}
+	alternateLanguageUrl={alternate && `${archive}${alternate.id}/`}
+>
+	{needsMath && <link slot="head" rel="stylesheet" href="/katex.css" />}
+	<article
+		class="reader-article"
+		lang={data.language}
+		data-pagefind-body
+		data-pagefind-filter={`section:${category}`}
+		data-pagefind-meta={`language:${data.language}`}
+	>
+		{data.translationKey && (
+			<span hidden data-pagefind-meta={`translationKey:${data.translationKey}`} data-pagefind-ignore="index"></span>
+		)}
+		<header class="article-header">
+			<div class="article-heading">
+				<a class="article-back-link" href={archive} data-pagefind-filter={`category:${category}`} data-pagefind-meta={`category:${category}`}>
+					<span class="icon-[tabler--arrow-left] size-4" aria-hidden="true"></span>
+					<LocalizedText zh={blog ? '全部文章' : '全部文档'} en={blog ? 'All posts' : 'All docs'} />
+				</a>
+				<h1 class="article-title" data-pagefind-weight="5" data-pagefind-meta="title">{data.title}</h1>
+				<p class="article-dek" data-pagefind-weight="2" data-pagefind-meta="description">{data.description}</p>
+				<div class="article-meta">
+					{data.author && <span data-pagefind-meta="author">{data.author}</span>}
+					<LocalizedDate date={data.pubDate} pagefindMeta="published" />
+					{data.updatedDate && data.updatedDate.valueOf() !== data.pubDate.valueOf() && (
+						<LocalizedDate date={data.updatedDate} prefixZh="更新于 " prefixEn="Updated " pagefindMeta="updated" />
+					)}
+				</div>
+				{data.tags.length > 0 && (
+					<ul class="tag-list" aria-label="标签" data-i18n-aria-label-zh="标签" data-i18n-aria-label-en="Tags">
+						{data.tags.map(tag => (
+							<li data-pagefind-filter="tag" data-pagefind-meta="tags"
+								data-pagefind-index-attrs="data-search-aliases" data-search-aliases={searchAliases(tag)}>{tag}</li>
+						))}
+					</ul>
+				)}
+			</div>
+			{data.heroImage && <CoverImage src={data.heroImage} placement="header" />}
+		</header>
+		<TableOfContents headings={headings} />
+		<div class="article-main">
+			<div class="prose-content">
+				<Content />
+			</div>
+			{(previous || next) && (
+				<nav
+					class="article-nav"
+					aria-label={blog ? '相邻文章' : '相邻文档'}
+					data-i18n-aria-label-zh={blog ? '相邻文章' : '相邻文档'}
+					data-i18n-aria-label-en={blog ? 'Adjacent posts' : 'Adjacent documents'}
+					data-pagefind-ignore="all"
+				>
+					{previous && (
+						<a rel="prev" href={`${archive}${previous.id}/`}>
+							<LocalizedText zh={blog ? '上一篇' : '上一节'} en={blog ? 'Previous post' : 'Previous document'} />
+							<strong lang={previous.data.language}>{previous.data.title}</strong>
+						</a>
+					)}
+					{next && (
+						<a rel="next" href={`${archive}${next.id}/`}>
+							<LocalizedText zh={blog ? '下一篇' : '下一节'} en={blog ? 'Next post' : 'Next document'} />
+							<strong lang={next.data.language}>{next.data.title}</strong>
+						</a>
+					)}
+				</nav>
+			)}
+		</div>
+	</article>
+	{needsCopy && <CodeBlockEnhancer />}
+</Layout>

@@ -1,0 +1,10 @@
+---
+import type { ProfileLinkData as Props } from '../data/profile';
+
+const { href, label, icon = 'icon-[tabler--arrow-up-right]' } = Astro.props;
+---
+
+<a class="inline-flex items-center gap-2" href={href}>
+  <span class:list={[icon, 'size-4 shrink-0']} aria-hidden="true"></span>
+  {label}
+</a>

@@ -1,102 +1,52 @@
 @layer components {
 	.page-container {
-		@apply mx-auto w-full max-w-[1080px] px-5 sm:px-8;
+		width: min(68rem, 100% - 2 * clamp(1.125rem, 5vw, 4rem));
+		margin-inline: auto;
 	}
 
 	.site-main {
-		@apply py-12 sm:py-16;
+		flex: 1;
+		padding-block: clamp(2rem, 4vw, 3.75rem) clamp(4rem, 7vw, 7rem);
+		overflow-wrap: anywhere;
 	}
 
-	.hero-section,
-	.page-section {
-		@apply mx-auto max-w-[760px];
-	}
+	.site-main:focus { outline: none; }
+	.site-main:has(.reader-article) { padding-top: clamp(1.25rem, 3vw, 2.5rem); }
 
-	.hero-section {
-		@apply pb-12 pt-5 sm:pb-16 sm:pt-8;
-	}
-
-	.page-section {
-		@apply pb-10;
-	}
-
-	.section-heading-row {
-		@apply mb-5 flex items-start justify-between gap-4;
-	}
-
-	.section-heading {
-		@apply m-0 text-xl font-medium leading-tight tracking-normal;
-		color: var(--site-text);
-		font-family: var(--font-serif);
-	}
-
-	.text-link {
-		@apply shrink-0 text-sm font-medium underline;
-		color: var(--site-text-muted);
-	}
-
-	.text-link:hover {
-		color: var(--site-text);
-	}
-
-	.category-grid {
-		@apply mx-auto grid max-w-[980px] gap-4 lg:grid-cols-2;
-	}
-
-	.category-panel {
-		@apply rounded-lg border p-5 sm:p-6;
-		background: var(--site-surface);
-		border-color: var(--site-border);
-	}
-
-	.compact-entry-list {
-		@apply grid gap-2;
-	}
-
-	.compact-entry {
-		@apply block rounded-md border px-4 py-3 no-underline transition-colors;
-		background: var(--site-bg);
-		border-color: var(--site-border);
-	}
-
-	.compact-entry:hover {
-		background: var(--site-card-hover);
-		border-color: var(--site-border-strong);
-	}
-
-	.article-header {
-		@apply border-b pb-8;
-		border-color: var(--site-border);
-	}
-
-	.page-kicker {
-		@apply mb-4 text-xs font-semibold uppercase tracking-[0.14em];
-		color: var(--site-text-soft);
-	}
-
-	.hero-heading,
-	.page-heading,
-	.article-title {
-		@apply m-0 max-w-[760px] text-balance font-medium tracking-normal;
-		color: var(--site-text);
-		font-family: var(--font-serif);
-	}
-
-	.hero-heading {
-		@apply text-4xl leading-[1.08] sm:text-5xl;
+	.listing-header, .search-intro {
+		margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
 	}
 
 	.page-heading {
-		@apply text-3xl leading-tight sm:text-4xl;
+		font-size: clamp(2.5rem, 4.5vw, 3.75rem);
+		line-height: 1.2;
+		font-weight: 500;
 	}
 
-	.article-title {
-		@apply text-3xl leading-tight sm:text-[2.65rem] sm:leading-[1.12];
+	.page-description {
+		margin-top: .9rem;
+		max-width: 31em;
+		color: var(--site-text-muted);
+		font: 400 clamp(1.06rem, 1.6vw, 1.25rem)/1.72 var(--font-serif);
 	}
 
-	.page-description,
-	.article-dek {
-		@apply mt-5 max-w-[62ch] text-base leading-7 sm:text-lg;
+	.tag-list {
+		display: flex;
+		gap: .35rem 1rem;
+		flex-wrap: wrap;
+		margin-top: .85rem;
+		font-size: .8125rem;
 		color: var(--site-text-muted);
 	}
+
+	.text-link {
+		display: inline-flex;
+		align-items: center;
+		gap: .5rem;
+		min-height: 2.75rem;
+		font-size: .9rem;
+		color: var(--site-accent);
+	}
+
+	.text-link:hover { text-decoration: underline; }
 }

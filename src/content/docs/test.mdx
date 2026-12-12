@@ -1,172 +1,116 @@
 ---
 title: "MDX 功能测试"
-description: "用于测试 Astro 中 MDX、JSX、组件、变量和 Markdown 混写"
+description: "MDX 3 的语言与渲染示例，涵盖 Markdown、JSX、表达式、模块、组件映射和异步内容。"
 pubDate: 2026-05-12
-updatedDate: 2026-05-12
+updatedDate: 2026-11-22
 author: "Leo Zhu"
 tags:
   - Astro
   - MDX
   - Components
 draft: false
-heroImage: "./mdx-hero-test.png"
+language: zh-CN
+translationKey: mdx-rendering-test
 ---
 
-import Alert from "../../components/Alert.astro";
-import Card from "../../components/Card.astro";
+import Alert from "../../components/Alert.astro"
+import Card from "../../components/Card.astro"
+import Specimen from "../../components/MdxSpecimen.mdx"
 
-export const difficulty = "advanced";
+export const records = [{ name: "Markdown", pages: 2 }, { name: "MDX", pages: 3 }]
+export const options = { type: "info" }
+export const edition = await Promise.resolve("第三版")
+export const total = records.reduce((sum, record) => sum + record.pages, 0)
+export const Stamp = ({children, ...attrs}) => <strong {...attrs}>{children}</strong>
+export const Parts = { Stamp }
+export const mapped = { h3: ({children}) => <h4 data-mdx-mapped="heading">{children}</h4> }
 
-export const metadata = {
-  source: "MDX test file",
-  version: "1.0.0",
-};
+用 [Markdown 样本](/blog/test/) 可以核对基础排版。本页的属性、表达式、导入和导出都由 MDX 3 编译，读者打开页面时就能看到结果。
 
-# MDX 功能测试
+## Markdown 与 GFM
 
-这是一个 `.mdx` 文件。它既支持 Markdown，也支持 JSX、变量、表达式、组件和导入导出。
+**粗体**、_斜体_、~~删除线~~ 和 `行内代码` 可以和 JSX 放在同一段。引用式[链接][mdx]也可用。
 
----
+[mdx]: https://mdxjs.com/docs/what-is-mdx/
 
-## 1. 普通 Markdown
+> 组件外的引用中可以包含列表。
+>
+> 1. 第一项
+> 2. 第二项
 
-**粗体**、_斜体_、~~删除线~~、`行内代码`。
+- [x] 已编译的任务
+- [ ] 尚未完成的任务
 
-- 列表项 A
-- 列表项 B
-- 列表项 C
+| 输入 | 结果 |
+| :--- | ---: |
+| 表格内的表达式 | {total} |
+| 扩展自动链接 | www.example.org |
 
-> 这是 MDX 中的 Markdown 引用。
+![用于核对 MDX 本地图片路径的色板](./mdx-hero-test.png)
 
----
+## JSX 标签、属性与片段
 
-## 2. JSX 表达式
+<details open>
+  <summary>查看嵌套的 JSX 元素</summary>
+  <p>布尔属性保持展开状态，换行使用自闭合标签。<br />第二行在这里。</p>
+</details>
 
-当前测试难度：{difficulty}
+<>片段中的 <Parts.Stamp data-mdx-kind="member">成员组件</Parts.Stamp> 与 <Stamp>内联组件</Stamp>。</>
 
-元数据来源：{metadata.source}
+{/* MDX 注释不应出现在生成的正文中。 */}
 
-版本：{metadata.version}
+字面量 \< 和 \{ 可以转义，也可将 `<tag>{value}</tag>` 放在代码中。链接写作 [MDX](https://mdxjs.com/)，代码使用围栏。
 
-简单计算：{1 + 2 + 3}
+## 表达式与 ESM
 
-字符串表达式：{"Astro + MDX"}
+行内算式的结果为 **{total}**。模块顶层 await 得到 **{edition}**。可选链和空值合并得到 {records.at(-1)?.name ?? "未知"}。本站 frontmatter 中的标题为「{frontmatter.title}」。
 
-布尔条件渲染：
+<ol data-mdx-list="records">
+{records.map(({name, pages}) => <li key={name}>{name} · {pages}</li>)}
+</ol>
 
-{difficulty === "advanced" ? "当前是高级测试。" : "当前是基础测试。"}
+{total === 5 ? <Stamp data-mdx-state="ready">五页已就绪</Stamp> : null}
 
----
+## Astro 组件、属性展开与插槽
 
-## 3. JSX 元素
+<Alert {...options}>展开的属性将本段渲染为信息提示。</Alert>
 
-<div className="rounded-xl border p-4">
-  <strong>这是 JSX 写法的 div。</strong>
-  <p>注意：MDX 中通常使用 className，而不是 class。</p>
-</div>
+<Card title="组件内的 Markdown">
 
----
+这里是 **插槽中的强调文本**。
 
-## 4. 数组渲染
-
-{["Markdown", "MDX", "Astro"].map((item) => (
-  <span style={{ marginRight: "0.75rem" }} key={item}>
-    #{item}
-  </span>
-))}
-
----
-
-## 5. 组件测试
-
-下面假设你有：
-
-```txt
-src/components/Alert.astro
-src/components/Card.astro
-```
-
-<Alert type="info">这是从 MDX 中调用的 Astro 组件。</Alert>
-
-<Card title="MDX Card">这是传给组件 slot 的内容。</Card>
-
----
-
-## 6. Markdown 与 JSX 混合
-
-<Card title="Markdown inside component">
-## 组件内部标题
-
-- 组件内部列表 A
-- 组件内部列表 B
-
-`组件内部代码`
+- 插槽条目
+- 另一个条目
 
 </Card>
 
----
+## 导入 MDX、默认布局与组件映射
 
-## 7. 代码块
+<Specimen label="自定义映射标题" components={mapped}>
 
-```tsx
-type ButtonProps = {
-  children: React.ReactNode;
-};
+这里的标题取自**传入的属性**，这段正文来自父文档。
 
-export function Button({ children }: ButtonProps) {
-  return <button>{children}</button>;
-}
-```
+</Specimen>
 
-```astro
----
-const title = "Astro Component";
----
+## MDX 3 的相邻块与异步表达式
 
-<h1>{title}</h1>
-```
+<div data-mdx-adjacent="before">第一块</div>
+{<div data-mdx-adjacent="after">相邻表达式</div>}
 
----
+<p data-mdx-await="value">{await Promise.resolve("异步表达式已完成")}</p>
 
-## 8. 表格
+<p data-mdx-modern="value">{/[\p{Letter}&&\p{ASCII}]/v.test("A") && "ES2024 正则集合"}</p>
 
-| 能力       | Markdown | MDX |
-| :--------- | :------: | --: |
-| 普通文章   |       ✅ |  ✅ |
-| JSX 表达式 |       ❌ |  ✅ |
-| 导入组件   |       ❌ |  ✅ |
-| 导出变量   |       ❌ |  ✅ |
-| 复杂交互   |       ❌ |  ✅ |
+## 围栏、脚注与数学
 
----
+~~~tsx
+export const Example = () => <span>{1 + 2}</span>
+~~~
 
-## 9. HTML / details
+这是带返回链接的脚注。[^note] 数学表达式 $a^2 + b^2 = c^2$ 由同一套插件处理。
 
-<details>
-  <summary>点击展开 MDX details</summary>
+[^note]: MDX 中的脚注样本。
 
-这里是 details 内容。
+## 复现验证
 
-</details>
-
----
-
-## 10. 注意事项
-
-MDX 文件中不能完全照搬 `.astro` 组件语法。
-
-例如，MDX 里不能这样写：
-
-```astro
----
-const title = "这不是 MDX 顶部脚本";
----
-```
-
-MDX 顶部应该使用 `import` / `export`，不是 Astro frontmatter 脚本。
-
----
-
-## 结束
-
-如果此文件可以正常构建，说明 MDX 基础能力测试通过。
+在项目根目录依次运行 `pnpm run build` 和 `pnpm run test:content`，可以验证本文在博客和文档两个栏目中的最终 HTML。`pnpm run test:mdx` 运行当前编译器版本的官方测试，包括编译、执行、异常输入和运行时选项。[MDX 官方测试](https://github.com/mdx-js/mdx/tree/3.1.1/packages/mdx/test)

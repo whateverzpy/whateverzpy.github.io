@@ -1,160 +1,76 @@
----
-import { bundledLanguagesInfo } from 'shiki';
-import { Check, Copy, X } from '@lucide/astro';
-
-const languageNames = Object.fromEntries(
-	bundledLanguagesInfo
-		.flatMap(({ aliases = [], id, name }) => [[id, name], ...aliases.map((alias) => [alias, name])])
-		.concat([
-			['ansi', 'ANSI'],
-			['plain', 'Plain Text'],
-			['text', 'Plain Text'],
-			['txt', 'Plain Text'],
-		])
-		.sort(([left], [right]) => left.localeCompare(right)),
-);
----
-
-<template id="code-copy-icon">
-	<Copy size={15} stroke-width={1.8} aria-hidden="true" />
-</template>
-<template id="code-copy-success-icon">
-	<Check size={15} stroke-width={1.8} aria-hidden="true" />
-</template>
-<template id="code-copy-error-icon">
-	<X size={15} stroke-width={1.8} aria-hidden="true" />
+<template id="code-tools">
+	<div class="code-block-shell">
+		<div class="code-block-header">
+			<span class="code-block-language"></span>
+			<button type="button" class="code-copy-button">
+				<span class="icon-[tabler--copy] size-4" aria-hidden="true"></span>
+			</button>
+		</div>
+	</div>
 </template>
 
-<script define:vars={{ languageNames }}>
-	(() => {
-		const getCodeLanguage = (pre, code) => {
-			const fromDataset = pre.dataset.language;
-			if (fromDataset) return fromDataset;
+<script>
+	const template = document.querySelector<HTMLTemplateElement>('#code-tools');
+	const icons = {
+		idle: 'icon-[tabler--copy]',
+		copied: 'icon-[tabler--check]',
+		error: 'icon-[tabler--x]',
+	};
 
-			const match = Array.from(code.classList).find((className) => className.startsWith('language-'));
-			return match ? match.replace('language-', '') : 'text';
-		};
-
-		const getLanguageName = (language) => {
-			const normalized = language.toLowerCase();
-			return languageNames[normalized] ?? language;
-		};
-
-		const getInterfaceLanguage = () => document.documentElement.dataset.language === 'en' ? 'en' : 'zh';
-
-		const setButtonLabel = (button, state = 'idle') => {
-			const codeLanguage = button.dataset.codeLanguage ?? 'text';
-			const interfaceLanguage = getInterfaceLanguage();
-			const labels = interfaceLanguage === 'en'
-				? {
-					idle: `Copy ${codeLanguage} code`,
-					copied: 'Copied',
-					error: 'Copy failed',
-				}
-				: {
-					idle: `复制 ${codeLanguage} 代码`,
-					copied: '已复制',
-					error: '复制失败',
-				};
-			const label = labels[state] ?? labels.idle;
-			button.setAttribute('aria-label', label);
-			button.setAttribute('title', label);
-		};
-
-		const setButtonIcon = (button, iconName) => {
-			const template = document.getElementById(`code-copy-${iconName}-icon`);
-			const fallbackTemplate = document.getElementById('code-copy-icon');
-			const iconTemplate = template instanceof HTMLTemplateElement ? template : fallbackTemplate;
-
-			button.replaceChildren();
-			if (iconTemplate instanceof HTMLTemplateElement) {
-				button.append(iconTemplate.content.cloneNode(true));
-			}
-		};
-
-		const copyText = async (text) => {
-			if (navigator.clipboard?.writeText) {
-				try {
-					await navigator.clipboard.writeText(text);
-					return true;
-				} catch {
-					// Fall through to the textarea fallback for restricted contexts.
-				}
-			}
-
-			const textarea = document.createElement('textarea');
-			textarea.value = text;
-			textarea.setAttribute('readonly', '');
-			textarea.style.position = 'fixed';
-			textarea.style.inset = '0 auto auto -9999px';
-			document.body.appendChild(textarea);
-			textarea.select();
-
+	async function copy(text: string) {
+		try {
+			await navigator.clipboard.writeText(text);
+			return true;
+		} catch {
+			// Older browsers and non-secure development hosts may lack Clipboard.
+			const area = document.createElement('textarea');
+			area.value = text;
+			area.readOnly = true;
+			area.style.cssText = 'position:fixed;left:-9999px;top:0';
+			document.body.append(area);
+			area.select();
 			try {
 				return document.execCommand('copy');
+			} catch {
+				return false;
 			} finally {
-				textarea.remove();
+				area.remove();
 			}
-		};
+		}
+	}
 
-		const enhanceCodeBlocks = () => {
-			const blocks = document.querySelectorAll('.prose-content pre');
+	if (template) for (const pre of document.querySelectorAll<HTMLElement>('.prose-content pre')) {
+		const code = pre.querySelector('code');
+		if (!code || pre.closest('.code-block-shell')) continue;
+		const shell = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+		const label = shell.querySelector('.code-block-language')!;
+		const button = shell.querySelector('button')!;
+		const lang = pre.dataset.language ?? code.className.match(/\blanguage-([\w+-]+)/)?.[1] ?? 'text';
+		const plain = ['text', 'txt', 'plain', 'plaintext'].includes(lang);
+		let state: keyof typeof icons = 'idle';
+		let timer: number;
 
-			for (const pre of blocks) {
-				if (pre.closest('.code-block-shell')) continue;
-
-				const code = pre.querySelector('code');
-				if (!code || !pre.parentNode) continue;
-
-				const language = getCodeLanguage(pre, code);
-				const shell = document.createElement('div');
-				shell.className = 'code-block-shell';
-
-				const header = document.createElement('div');
-				header.className = 'code-block-header';
-
-				const label = document.createElement('span');
-				label.className = 'code-block-language';
-				label.textContent = getLanguageName(language);
-
-				const button = document.createElement('button');
-				button.type = 'button';
-				button.className = 'code-copy-button';
-				button.dataset.codeLanguage = language;
-				setButtonLabel(button);
-				setButtonIcon(button, '');
-
-				let resetTimer;
-				button.addEventListener('click', async () => {
-					window.clearTimeout(resetTimer);
-					const copied = await copyText(code.textContent ?? '');
-					button.dataset.state = copied ? 'copied' : 'error';
-					setButtonLabel(button, copied ? 'copied' : 'error');
-					setButtonIcon(button, copied ? 'success' : 'error');
-
-					resetTimer = window.setTimeout(() => {
-						delete button.dataset.state;
-						setButtonLabel(button);
-						setButtonIcon(button, '');
-					}, 1800);
-				});
-
-				pre.parentNode.insertBefore(shell, pre);
-				header.append(label, button);
-				shell.append(header, pre);
-			}
-		};
-
-		if (document.readyState === 'loading') {
-			document.addEventListener('DOMContentLoaded', enhanceCodeBlocks, { once: true });
-		} else {
-			enhanceCodeBlocks();
+		function update() {
+			const en = document.documentElement.dataset.language === 'en';
+			const name = plain ? (en ? 'Plain text' : '纯文本') : (pre.dataset.languageName ?? lang);
+			label.textContent = name;
+			const titles = en
+				? { idle: plain ? 'Copy text' : `Copy ${name} code`, copied: 'Copied', error: 'Copy failed' }
+				: { idle: plain ? '复制文本' : `复制 ${name} 代码`, copied: '已复制', error: '复制失败' };
+			button.title = titles[state];
+			button.setAttribute('aria-label', button.title);
+			button.firstElementChild!.className = icons[state] + ' size-4';
 		}
 
-		window.addEventListener('zlogpro:language-change', () => {
-			for (const button of document.querySelectorAll('.code-copy-button')) {
-				setButtonLabel(button, button.dataset.state ?? 'idle');
-			}
+		update();
+		pre.before(shell);
+		shell.append(pre);
+		window.addEventListener('zlogpro:language-change', update);
+		button.addEventListener('click', async () => {
+			window.clearTimeout(timer);
+			state = await copy(code.textContent ?? '') ? 'copied' : 'error';
+			update();
+			timer = window.setTimeout(() => { state = 'idle'; update(); }, 1800);
 		});
-	})();
+	}
 </script>

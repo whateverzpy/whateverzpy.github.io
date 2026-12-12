@@ -1,7 +1,3 @@
----
-import { Monitor, Moon, Sun } from '@lucide/astro';
----
-
 <div
 	class="theme-toggle"
 	role="group"
@@ -22,7 +18,7 @@ import { Monitor, Moon, Sun } from '@lucide/astro';
 		data-i18n-title-en="Light mode"
 		data-theme-option="light"
 	>
-		<Sun class="theme-toggle-icon" size={15} stroke-width={1.8} aria-hidden="true" />
+		<span class="icon-[tabler--sun] theme-toggle-icon" aria-hidden="true"></span>
 	</button>
 	<button
 		class="theme-mode-button"
@@ -35,7 +31,7 @@ import { Monitor, Moon, Sun } from '@lucide/astro';
 		data-i18n-title-en="Dark mode"
 		data-theme-option="dark"
 	>
-		<Moon class="theme-toggle-icon" size={15} stroke-width={1.8} aria-hidden="true" />
+		<span class="icon-[tabler--moon] theme-toggle-icon" aria-hidden="true"></span>
 	</button>
 	<button
 		class="theme-mode-button"
@@ -48,6 +44,6 @@ import { Monitor, Moon, Sun } from '@lucide/astro';
 		data-i18n-title-en="Use system theme"
 		data-theme-option="system"
 	>
-		<Monitor class="theme-toggle-icon" size={15} stroke-width={1.8} aria-hidden="true" />
+		<span class="icon-[tabler--device-desktop] theme-toggle-icon" aria-hidden="true"></span>
 	</button>
 </div>

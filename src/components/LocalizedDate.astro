@@ -32,7 +32,8 @@ const pagefindMetadata = pagefindMeta ? `${pagefindMeta}:${isoDate}` : undefined
 <time
 	datetime={date.toISOString()}
 	data-pagefind-meta={pagefindMetadata}
-	data-pagefind-ignore={pagefindMeta ? 'index' : undefined}
+	data-search-date={pagefindMeta ? isoDate : undefined}
+	data-pagefind-index-attrs={pagefindMeta ? 'data-search-date' : undefined}
 >
 	<LocalizedText zh={`${prefixZh}${zhDate}`} en={`${prefixEn}${enDate}`} />
 </time>

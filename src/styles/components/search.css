@@ -1,91 +1,39 @@
 @layer components {
-	.search-heading-row {
-		@apply flex items-center gap-3;
-		color: var(--site-text);
-	}
-
-	.search-panel {
-		@apply mx-auto max-w-[760px] pt-8;
-	}
-
-	.search-form {
-		@apply flex h-12 items-center gap-3 rounded-lg border px-4;
-		background: var(--site-surface);
-		border-color: var(--site-border);
-		color: var(--site-text-muted);
-	}
-
-	.search-form:focus-within {
-		border-color: var(--site-border-strong);
-		outline: 2px solid var(--site-focus);
-		outline-offset: 2px;
-	}
-
-	.search-form-icon {
-		@apply shrink-0;
-	}
-
-	.search-input {
-		@apply min-w-0 flex-1 border-0 bg-transparent p-0 text-base outline-none;
-		color: var(--site-text);
-	}
-
-	.search-input::placeholder {
-		color: var(--site-text-soft);
-	}
-
-	.search-summary {
-		@apply mt-6 mb-0 text-sm leading-6;
-		color: var(--site-text-muted);
-	}
-
-	.search-results {
-		@apply mt-8 grid gap-8;
-	}
-
-	.search-result-group {
-		@apply border-t pt-5;
-		border-color: var(--site-border);
-	}
-
-	.search-result-group-title {
-		@apply m-0 text-sm font-semibold tracking-normal;
-		color: var(--site-text);
-	}
-
-	.search-result-list {
-		@apply mt-4 grid gap-3;
-	}
-
-	.search-result-item {
-		@apply rounded-lg border p-4;
-		background: var(--site-surface);
-		border-color: var(--site-border);
-	}
-
-	.search-result-title {
-		@apply text-base font-semibold no-underline;
-		color: var(--site-text);
-	}
-
-	.search-result-title:hover {
-		color: var(--site-link-hover);
-		text-decoration: underline;
-	}
-
-	.search-result-meta {
-		@apply mt-2 mb-0 text-xs leading-5;
-		color: var(--site-text-soft);
-	}
-
-	.search-result-excerpt {
-		@apply mt-3 mb-0 text-sm leading-6;
-		color: var(--site-text-muted);
-	}
-
-	.search-result-excerpt mark {
-		@apply rounded-sm px-1;
-		background: var(--site-selection-bg);
-		color: var(--site-text);
-	}
+  .search-page {
+    max-width: 52rem;
+    margin-inline: auto;
+  }
+  .search-form {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 58px;
+    border-bottom: 2px solid var(--site-text);
+  }
+  .search-form:focus-within { border-color: var(--site-accent); }
+  .search-form-icon { font-size: 24px; color: var(--site-accent); flex: none; }
+  .search-input { width: 100%; min-width: 0; padding: 12px 0; background: transparent; border: 0; color: var(--site-text); font: inherit; font-size: 18px; }
+  .search-input:focus-visible { outline: none; }
+  .search-input::-webkit-search-cancel-button { display: none; }
+  .search-input::placeholder { color: var(--site-text-muted); }
+  .search-clear, .search-scopes button, .search-more { min-height: 44px; cursor: pointer; }
+  .search-clear { display: inline-grid; place-items: center; min-width: 44px; }
+  .search-page [hidden] { display: none; }
+  .search-scopes { display: flex; gap: clamp(14px, 3vw, 28px); border-bottom: 1px solid var(--site-border); }
+  .search-scopes button { min-width: 44px; color: var(--site-text-muted); border-bottom: 2px solid transparent; font-size: 14px; padding: 4px 2px; }
+  .search-scopes button[aria-pressed="true"] { color: var(--site-text); border-color: var(--site-accent); font-weight: 600; }
+  .search-topics { margin-top: 36px; }
+  .search-topics h2 { font: 500 1.3rem/1.5 var(--font-serif); }
+  .search-summary { color: var(--site-text-muted); font: 400 14px/1.65 var(--font-sans); }
+  .search-topics ul { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 6px; }
+  .search-topics a, .search-more { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+  .search-summary:not(:empty) { margin: 24px 0 10px; }
+  .search-results { list-style: none; padding: 0; }
+  .search-results li { padding: 20px 0; border-bottom: 1px solid var(--site-border); }
+  .search-result-meta { color: var(--site-text-muted); font-size: 13px; line-height: 1.65; }
+  .search-result-title { display: inline-block; margin-top: 5px; font: 500 clamp(20px, 2.2vw, 27px)/1.45 var(--font-serif); text-wrap: pretty; }
+  .search-result-title:hover, .search-topics a:hover, .search-more:hover { color: var(--site-accent); }
+  .search-result-excerpt { max-width: 72ch; margin-top: 6px; line-height: 1.75; color: var(--site-text-muted); overflow-wrap: anywhere; }
+  .search-result-excerpt mark { background: var(--site-selection-bg); color: var(--site-text); }
+  .search-more { margin-top: 14px; }
 }

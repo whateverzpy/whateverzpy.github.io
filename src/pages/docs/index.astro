@@ -18,13 +18,12 @@ const docs = groupLocalizedEntries(
 	description="ZlogPro 的文档与参考材料"
 	descriptionEn="Documentation and reference material from ZlogPro"
 >
-	<section class="page-section article-header">
-		<p class="page-kicker">Docs</p>
-		<h1 class="page-heading"><LocalizedText zh="文档" en="Docs" /></h1>
+	<section class="listing-header" data-pagefind-body data-pagefind-meta="category:Site" data-pagefind-filter="section:Site">
+		<h1 class="page-heading" data-pagefind-meta="title"><LocalizedText zh="文档" en="Docs" /></h1>
 		<p class="page-description">
 			<LocalizedText
-				zh="面向复用和查阅的文档区，收纳更稳定的说明、指南和项目参考。"
-				en="Reusable documentation for durable explanations, guides, and project references."
+				zh="技术指南与项目参考资料。"
+				en="Technical guides and project references."
 			/>
 		</p>
 	</section>
@@ -36,7 +35,7 @@ const docs = groupLocalizedEntries(
 		data-i18n-aria-label-en="Documentation list"
 	>
 		{docs.map((group) => (
-			<LocalizedEntry entries={group.entries} pathPrefix="/docs" mode="row" meta="id" />
+			<LocalizedEntry entries={group.entries} pathPrefix="/docs" mode="row" />
 		))}
 	</section>
 </Layout>

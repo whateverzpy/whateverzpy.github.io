@@ -1,10 +1,11 @@
 ---
-import { Search } from '@lucide/astro';
-import CodeBlockEnhancer from '../components/CodeBlockEnhancer.astro';
 import LanguageToggle from '../components/LanguageToggle.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
-import '../styles/global.css'
-import 'katex/dist/katex.min.css'
+import WebFonts from '../components/WebFonts.astro';
+import LocalizedText from '../components/LocalizedText.astro';
+import ProfileLink from '../components/ProfileLink.astro';
+import { githubProfile, profile } from '../data/profile';
+import '../styles/global.css';
 
 interface Props {
 	title?: string;
@@ -14,6 +15,7 @@ interface Props {
 	contentLanguage?: 'zh-CN' | 'en';
 	alternateLanguage?: 'zh-CN' | 'en';
 	alternateLanguageUrl?: string;
+	hasCode?: boolean;
 }
 
 const {
@@ -24,9 +26,16 @@ const {
 	contentLanguage,
 	alternateLanguage,
 	alternateLanguageUrl,
+	hasCode = false,
 } = Astro.props;
 
 const contentLanguageCode = contentLanguage === 'en' ? 'en' : contentLanguage ? 'zh' : undefined;
+const navigation = [
+	{ href: '/', zh: '关于', en: 'About' },
+	{ href: '/blog/', zh: '博客', en: 'Blog' },
+	{ href: '/docs/', zh: '文档', en: 'Docs' },
+];
+
 const alternateLanguageCode = alternateLanguage === 'en' ? 'en' : alternateLanguage ? 'zh' : undefined;
 const initialDocumentLanguage = contentLanguage ?? 'zh-CN';
 ---
@@ -34,7 +43,7 @@ const initialDocumentLanguage = contentLanguage ?? 'zh-CN';
 <!doctype html>
 <html
 	lang={initialDocumentLanguage}
-	data-language="zh"
+	data-language={contentLanguageCode ?? "zh"}
 	data-content-language={contentLanguageCode}
 	data-alternate-language={alternateLanguageCode}
 	data-alternate-language-url={alternateLanguageUrl}
@@ -42,8 +51,10 @@ const initialDocumentLanguage = contentLanguage ?? 'zh-CN';
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width" />
+		{/* Small page styles can be inlined before the shared Tailwind reset. */}
+		<style is:inline>@layer properties, theme, base, components, utilities;</style>
+		<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
 		<meta
 			name="description"
 			content={description}
@@ -54,55 +65,24 @@ const initialDocumentLanguage = contentLanguage ?? 'zh-CN';
 		<title data-i18n-text-zh={title} data-i18n-text-en={titleEn}>{title}</title>
 		<slot name="head" />
 		<script is:inline>
+			// Set the reading preferences before the first paint, even on long articles.
 			(() => {
 				const root = document.documentElement;
-				const languageStorageKey = 'zlogpro-language';
-				let storedLanguage;
-
+				let language = navigator.languages.some(lang => lang.startsWith('zh')) ? 'zh' : 'en';
+				let theme = 'system';
 				try {
-					storedLanguage = localStorage.getItem(languageStorageKey);
-				} catch {
-					storedLanguage = null;
-				}
-
-				const browserPrefersChinese = navigator.languages?.some((language) =>
-					language.toLowerCase().startsWith('zh'),
-				) ?? navigator.language.toLowerCase().startsWith('zh');
-				const language = storedLanguage === 'zh' || storedLanguage === 'en'
-					? storedLanguage
-					: browserPrefersChinese ? 'zh' : 'en';
+					const saved = localStorage.getItem('zlogpro-language');
+					if (saved === 'en' || saved === 'zh') language = saved;
+					theme = localStorage.getItem('zlogpro-theme') || theme;
+				} catch {}
 				root.dataset.language = language;
 				root.lang = language === 'zh' ? 'zh-CN' : 'en';
-
-				const titleElement = document.querySelector('title');
-				const descriptionElement = document.querySelector('meta[name="description"]');
-				const localizedTitle = titleElement?.getAttribute(`data-i18n-text-${language}`);
-				const localizedDescription = descriptionElement?.getAttribute(`data-i18n-content-${language}`);
-				if (localizedTitle) titleElement.textContent = localizedTitle;
-				if (localizedDescription) descriptionElement.setAttribute('content', localizedDescription);
-
-				const themeStorageKey = 'zlogpro-theme';
-				const validModes = ['light', 'dark', 'system'];
-				let storedTheme;
-
-				try {
-					storedTheme = localStorage.getItem(themeStorageKey);
-				} catch {
-					storedTheme = null;
-				}
-
-				const themeMode = validModes.includes(storedTheme) ? storedTheme : 'system';
-				root.dataset.themeMode = themeMode;
-
-				if (themeMode === 'light' || themeMode === 'dark') {
-					root.dataset.theme = themeMode;
-				} else {
-					root.removeAttribute('data-theme');
-				}
+				if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
 			})();
 		</script>
 	</head>
 	<body>
+		<a class="skip-link" href="#main-content"><LocalizedText zh="跳至正文" en="Skip to content" /></a>
 		<header class="site-header">
 			<nav
 				class="page-container site-nav"
@@ -111,232 +91,104 @@ const initialDocumentLanguage = contentLanguage ?? 'zh-CN';
 				data-i18n-aria-label-en="Main navigation"
 			>
 				<a class="site-logo" href="/">ZlogPro</a>
-				<div class="site-nav-actions">
-					<div class="site-nav-links">
-						<a class="site-nav-link" href="/blog/">Blog</a>
-						<a class="site-nav-link" href="/docs/">Docs</a>
-					</div>
-					<a
-						class="site-icon-link"
-						href="/search/"
-						aria-label="全站搜索"
-						title="全站搜索"
-						data-i18n-aria-label-zh="全站搜索"
-						data-i18n-aria-label-en="Search site"
-						data-i18n-title-zh="全站搜索"
-						data-i18n-title-en="Search site"
-					>
-						<Search size={17} stroke-width={1.8} aria-hidden="true" />
-					</a>
-					<ThemeToggle>
-						<LanguageToggle />
-					</ThemeToggle>
+				<div class="site-nav-links">
+					{navigation.map(({ href, zh, en }) => (
+						<a
+							class="site-nav-link"
+							href={href}
+							aria-current={(href === '/' ? Astro.url.pathname === href : Astro.url.pathname.startsWith(href)) ? 'page' : undefined}
+						><LocalizedText zh={zh} en={en} /></a>
+					))}
 				</div>
+				<a
+					class="site-icon-link"
+					href="/search/"
+					aria-current={Astro.url.pathname.startsWith('/search') ? 'page' : undefined}
+					aria-label="全站搜索"
+					title="全站搜索"
+					data-i18n-aria-label-zh="全站搜索"
+					data-i18n-aria-label-en="Search site"
+					data-i18n-title-zh="全站搜索"
+					data-i18n-title-en="Search site"
+				>
+					<span class="icon-[tabler--search] size-5" aria-hidden="true"></span>
+				</a>
+				<ThemeToggle><LanguageToggle /></ThemeToggle>
 			</nav>
 		</header>
-		<main class="page-container site-main">
+		<main class="page-container site-main" id="main-content" tabindex="-1">
 			<slot />
 		</main>
-		<CodeBlockEnhancer />
-		<script is:inline>
+		<footer class="page-container site-footer">
+			<a class="site-logo" href="/">ZlogPro</a>
+			<p>© {new Date().getFullYear()} <LocalizedText {...profile.name} /></p>
+			<ProfileLink {...githubProfile} />
+		</footer>
+		<WebFonts hasCode={hasCode} />
+		<script>
 			const root = document.documentElement;
-			const languageStorageKey = 'zlogpro-language';
-			const languageToggle = document.querySelector('[data-language-toggle]');
+			const toggle = document.querySelector<HTMLButtonElement>('[data-language-toggle]')!;
+			const { alternateLanguage, alternateLanguageUrl } = root.dataset;
 
-			const updateLocalizedAttributes = (language) => {
-				for (const attribute of ['aria-label', 'title', 'placeholder', 'content']) {
-					for (const element of document.querySelectorAll(`[data-i18n-${attribute}-zh]`)) {
-						const value = element.getAttribute(`data-i18n-${attribute}-${language}`);
-						if (value !== null) element.setAttribute(attribute, value);
-					}
-				}
-
-				for (const element of document.querySelectorAll('[data-i18n-text-zh]')) {
-					const value = element.getAttribute(`data-i18n-text-${language}`);
-					if (value !== null) element.textContent = value;
-				}
-			};
-
-			const getLanguageToggleTarget = () => {
-				if (
-					root.dataset.alternateLanguageUrl &&
-					(root.dataset.alternateLanguage === 'zh' || root.dataset.alternateLanguage === 'en')
-				) {
-					return root.dataset.alternateLanguage;
-				}
-
-				return root.dataset.language === 'en' ? 'zh' : 'en';
-			};
-
-			const updateLanguageToggleLabel = () => {
-				if (!languageToggle || !root.dataset.alternateLanguageUrl) return;
-
-				const interfaceLanguage = root.dataset.language === 'en' ? 'en' : 'zh';
-				const targetLanguage = getLanguageToggleTarget();
-				const labels = {
-					zh: {
-						zh: '切换到中文版文章',
-						en: '切换到英文版文章',
-					},
-					en: {
-						zh: 'Switch to the Chinese article',
-						en: 'Switch to the English article',
-					},
-				};
-				const label = labels[interfaceLanguage][targetLanguage];
-				languageToggle.setAttribute('aria-label', label);
-				languageToggle.setAttribute('title', label);
-			};
-
-			const applyLanguage = (language, persist = true) => {
-				const normalizedLanguage = language === 'en' ? 'en' : 'zh';
-				root.dataset.language = normalizedLanguage;
-				root.lang = normalizedLanguage === 'zh' ? 'zh-CN' : 'en';
-				updateLocalizedAttributes(normalizedLanguage);
-				updateLanguageToggleLabel();
-
-				if (persist) {
-					try {
-						localStorage.setItem(languageStorageKey, normalizedLanguage);
-					} catch {
-						// Language still changes for the current page when storage is unavailable.
-					}
-				}
-
-				window.dispatchEvent(new CustomEvent('zlogpro:language-change', {
-					detail: { language: normalizedLanguage },
-				}));
-			};
-
-			applyLanguage(root.dataset.language, false);
-			languageToggle?.addEventListener('click', () => {
-				const targetLanguage = getLanguageToggleTarget();
-				const alternateUrl = root.dataset.alternateLanguageUrl;
-
-				if (alternateUrl) {
-					try {
-						localStorage.setItem(languageStorageKey, targetLanguage);
-					} catch {
-						// Navigation still works when storage is unavailable.
-					}
-					window.location.assign(alternateUrl);
-					return;
-				}
-
-				applyLanguage(targetLanguage);
-			});
-
-			const themeStorageKey = 'zlogpro-theme';
-			const themeOptions = Array.from(document.querySelectorAll('[data-theme-option]'));
-			const themeModes = ['light', 'dark', 'system'];
-
-			const getStoredThemeMode = () => {
+			function save(key: string, value: string) {
 				try {
-					return localStorage.getItem(themeStorageKey);
+					localStorage.setItem('zlogpro-' + key, value);
 				} catch {
-					return null;
+					// Preferences still work on the current page with storage disabled.
 				}
-			};
-
-			const normalizeThemeMode = (mode) => (themeModes.includes(mode) ? mode : 'system');
-
-			const setThemeControlsState = (themeMode) => {
-				for (const option of themeOptions) {
-					const isActive = option.dataset.themeOption === themeMode;
-					option.setAttribute('aria-pressed', String(isActive));
-				}
-			};
-
-			const applyThemeMode = (mode, persist = true) => {
-				const themeMode = normalizeThemeMode(mode);
-				root.dataset.themeMode = themeMode;
-
-				if (themeMode === 'light' || themeMode === 'dark') {
-					root.dataset.theme = themeMode;
-				} else {
-					root.removeAttribute('data-theme');
-				}
-
-				if (persist) {
-					try {
-						localStorage.setItem(themeStorageKey, themeMode);
-					} catch {
-						// Theme still changes for the current page when storage is unavailable.
-					}
-				}
-
-				setThemeControlsState(themeMode);
-			};
-
-			applyThemeMode(root.dataset.themeMode ?? getStoredThemeMode(), false);
-
-			for (const option of themeOptions) {
-				option.addEventListener('click', () => {
-					applyThemeMode(option.dataset.themeOption);
-				});
 			}
 
-			window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-				if (root.dataset.themeMode === 'system') {
-					applyThemeMode('system', false);
+			function localize() {
+				const language = root.dataset.language;
+				for (const attr of ['aria-label', 'title', 'placeholder', 'content', 'text']) {
+					for (const element of document.querySelectorAll(`[data-i18n-${attr}-zh]`)) {
+						const value = element.getAttribute(`data-i18n-${attr}-${language}`);
+						if (value === null) continue;
+						if (attr === 'text') element.textContent = value;
+						else element.setAttribute(attr, value);
+					}
 				}
-			});
-
-			const restartClassAnimation = (element, className) => {
-				if (!element) return;
-				element.classList.remove(className);
-				void element.offsetWidth;
-				element.classList.add(className);
-			};
-
-			const getHashTarget = (hash) => {
-				if (!hash || hash === '#') return null;
-				const rawId = hash.slice(1);
-				try {
-					return document.getElementById(decodeURIComponent(rawId)) ?? document.getElementById(rawId);
-				} catch {
-					return document.getElementById(rawId);
+				if (alternateLanguageUrl) {
+					const english = alternateLanguage === 'en';
+					toggle.title = language === 'zh'
+						? (english ? '切换到英文版文章' : '切换到中文版文章')
+						: (english ? 'Switch to the English article' : 'Switch to the Chinese article');
+					toggle.setAttribute('aria-label', toggle.title);
 				}
-			};
+			}
 
-			const highlightTarget = (target) => {
-				if (!target) return;
-				const context = target.closest('.prose-content :is(p, li, blockquote, td, th)');
-				restartClassAnimation(context, 'is-target-context-highlight');
-				restartClassAnimation(target, 'is-target-highlight');
-			};
-
-			document.addEventListener('click', (event) => {
-				const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
-				if (!link) return;
-
-				const targetUrl = new URL(link.href, window.location.href);
-				if (
-					targetUrl.origin !== window.location.origin ||
-					targetUrl.pathname !== window.location.pathname ||
-					targetUrl.search !== window.location.search ||
-					!targetUrl.hash
-				) {
+			localize();
+			toggle.addEventListener('click', () => {
+				const language = alternateLanguage ?? (root.dataset.language === 'en' ? 'zh' : 'en');
+				save('language', language);
+				if (alternateLanguageUrl) {
+					location.assign(alternateLanguageUrl);
 					return;
 				}
+				root.dataset.language = language;
+				root.lang = language === 'zh' ? 'zh-CN' : 'en';
+				localize();
+				window.dispatchEvent(new CustomEvent('zlogpro:language-change', { detail: { language } }));
+			});
 
-				const target = getHashTarget(targetUrl.hash);
-				if (!target) return;
-
-				event.preventDefault();
-				if (window.location.hash !== targetUrl.hash) {
-					window.history.pushState(null, '', targetUrl.hash);
-				} else {
-					window.history.replaceState(null, '', targetUrl.hash);
+			const options = document.querySelectorAll<HTMLButtonElement>('[data-theme-option]');
+			function syncTheme() {
+				const mode = root.dataset.theme ?? 'system';
+				for (const button of options) {
+					button.setAttribute('aria-pressed', String(button.dataset.themeOption === mode));
 				}
+			}
 
-				target.scrollIntoView({ block: 'start' });
-				highlightTarget(target);
-			});
-
-			window.addEventListener('hashchange', () => {
-				highlightTarget(getHashTarget(window.location.hash));
-			});
+			syncTheme();
+			for (const button of options) {
+				button.addEventListener('click', () => {
+					const mode = button.dataset.themeOption!;
+					if (mode === 'system') delete root.dataset.theme;
+					else root.dataset.theme = mode;
+					save('theme', mode);
+					syncTheme();
+				});
+			}
 		</script>
 	</body>
 </html>

@@ -1,0 +1,116 @@
+@reference "./theme.css";
+
+@layer components {
+	.resume-hero {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		align-items: center;
+		gap: clamp(2.5rem, 7vw, 6.25rem);
+		padding-block: .5rem clamp(2rem, 4vw, 3rem);
+	}
+
+	.mobius-strip {
+		width: 93%;
+		justify-self: end;
+		color: var(--site-accent);
+	}
+
+	.hero-heading {
+		font-size: clamp(3.25rem, 5.7vw, 4.65rem);
+		line-height: 1.12;
+		font-weight: 500;
+		letter-spacing: .025em;
+	}
+
+	:root[data-language="en"] .hero-heading {
+		font-size: clamp(2.9rem, 5.35vw, 4.5rem);
+		letter-spacing: -.025em;
+	}
+
+	.name-reading {
+		font: 400 clamp(1.45rem, 2.35vw, 2rem)/1.35 var(--font-serif);
+		margin-top: .65rem;
+		color: var(--site-accent);
+	}
+	.resume-intro {
+		margin-top: 1.25rem;
+		max-width: 23em;
+		font: 400 clamp(1.075rem, 1.55vw, 1.25rem)/1.8 var(--font-serif);
+		text-wrap: balance;
+	}
+	.resume-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1.75rem;
+		margin-top: 1.25rem;
+		font-size: .925rem;
+	}
+	.resume-links a, .resume-record h3 a {
+		display: inline-flex;
+		align-items: center;
+		gap: .5rem;
+		min-height: 2.75rem;
+	}
+	.resume-links a:hover, .resume-record h3 a:hover { color: var(--site-accent); }
+
+	.resume-section {
+		display: grid;
+		grid-template-columns: minmax(10rem, 20%) minmax(0, 1fr);
+		gap: 1.75rem;
+		border-top: 1px solid var(--site-border);
+		padding-block: clamp(1.5rem, 3vw, 2.35rem);
+		line-height: 1.8;
+	}
+	.resume-section:last-child { padding-bottom: 0; }
+	.resume-section h2 {
+		font-weight: 500;
+		font-size: clamp(1.3rem, 2vw, 1.6rem);
+		color: var(--site-accent);
+	}
+	.resume-record + .resume-record, .resume-skills > div + div { margin-top: 1.5rem; }
+	.resume-record-logo {
+		flex: none;
+		width: clamp(3.25rem, 5.5vw, 4.25rem);
+		height: auto;
+		aspect-ratio: 1;
+		object-fit: contain;
+	}
+	:root {
+		@variant night {
+			.resume-record-logo[src$="harbin-institute-of-technology.svg"] {
+				filter: invert(1) hue-rotate(180deg);
+			}
+		}
+	}
+	.resume-record-heading {
+		display: flex;
+		align-items: baseline;
+		flex-wrap: wrap;
+		gap: .3rem 1rem;
+		justify-content: space-between;
+	}
+	.resume-record h3 { font-size: clamp(1.2rem, 1.85vw, 1.5rem); font-weight: 500; }
+	.resume-period { font-size: .875rem; }
+	.resume-record p, .resume-skills dd { color: var(--site-text-muted); }
+	.resume-record p:not(.resume-period) { margin-top: .4rem; }
+	.resume-writing > :first-child .entry { padding-top: 0; }
+
+	@media (max-width: 760px) {
+		.resume-hero {
+			grid-template-columns: 1fr 38%;
+			gap: 0 .5rem;
+		}
+		.resume-identity { display: contents; }
+		.hero-heading { font-size: clamp(2.6rem, 13vw, 4.25rem); }
+		:root[data-language="en"] .hero-heading { font-size: clamp(2rem, 9.75vw, 4rem); }
+		.name-reading { grid-column: 1; margin-top: .45rem; }
+		.mobius-strip { grid-column: 2; grid-row: 1 / 3; width: 100%; max-width: 12rem; }
+		.mobius-strip path { vector-effect: non-scaling-stroke; stroke-width: .77; }
+		.mobius-strip path + path { display: none; }
+		.resume-intro, .resume-links { grid-column: 1 / -1; max-width: none; }
+		.resume-links { margin-top: .75rem; }
+		.resume-section { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+		.resume-record-heading { flex-direction: column; }
+		.resume-record-heading h3 { font-size: clamp(1rem, 4.8vw, 1.3rem); }
+	}
+}

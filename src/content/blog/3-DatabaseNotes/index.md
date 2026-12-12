@@ -17,6 +17,7 @@ heroImage: "HeroImage.png"
 从课件、作业和 2023/2024 回忆版看，这门课的期末重点不是单纯写 SQL，而是完整考查数据库系统的理论与实现链条：
 
 $$
+\begin{gathered}
 \text{数据库基本概念}
 \rightarrow
 \text{关系模型与关系代数}
@@ -36,6 +37,7 @@ $$
 \text{并发控制}
 \rightarrow
 \text{故障恢复}
+\end{gathered}
 $$
 
 作业一集中在关系代数计算和关系代数查询表达，尤其是连接、选择、投影、差、除法语义等题型；作业二集中在函数依赖、闭包、候选码、最小依赖集、范式和分解；作业三集中在外部排序 I/O 和选择运算大小估算。 2024 回忆版则覆盖连接 I/O、投影与差的等价变换、强制安全、函数依赖、散列索引、稀疏索引、E-R 转换、冲突可串行性、锁、3NF 等综合考点。
@@ -440,19 +442,21 @@ $$
 逻辑处理顺序可理解为：
 
 $$
-FROM
+\begin{gathered}
+\text{FROM}
 \rightarrow
-WHERE
+\text{WHERE}
 \rightarrow
-GROUP\ BY
+\text{GROUP BY}
 \rightarrow
-HAVING \\
+\text{HAVING} \\
 \rightarrow
-SELECT
+\text{SELECT}
 \rightarrow
-DISTINCT
+\text{DISTINCT}
 \rightarrow
-ORDER\ BY
+\text{ORDER BY}
+\end{gathered}
 $$
 
 其中：
@@ -674,7 +678,7 @@ $$
 联系的度：
 
 $$
-1元联系,\quad 2元联系,\quad n元联系
+1\text{元联系},\quad 2\text{元联系},\quad n\text{元联系}
 $$
 
 联系的映射基数：
@@ -1638,19 +1642,19 @@ $$
 查询处理基本过程：
 
 $$
-SQL查询
+\text{SQL查询}
 \rightarrow
-语法分析与翻译
+\text{语法分析与翻译}
 \rightarrow
-关系代数表达式
+\text{关系代数表达式}
 \rightarrow
-查询优化
+\text{查询优化}
 \rightarrow
-查询执行计划
+\text{查询执行计划}
 \rightarrow
-查询执行器
+\text{查询执行器}
 \rightarrow
-查询结果
+\text{查询结果}
 $$
 
 课件把查询处理分为语法分析与翻译、优化、执行三个主要阶段。
@@ -1744,15 +1748,19 @@ $$
 以 $R$ 为外关系：
 
 $$
-Cost = 4+\left\lceil \frac{4}{1} \right\rceil \cdot 8 \\
-= 4 + 32 = 36
+\begin{aligned}
+Cost &= 4+\left\lceil \frac{4}{1} \right\rceil \cdot 8 \\
+     &= 4 + 32 = 36
+\end{aligned}
 $$
 
 以 $S$ 为外关系：
 
 $$
-Cost = 8+\left\lceil \frac{8}{1} \right\rceil \cdot 4 \\
-= 8 + 32 = 40
+\begin{aligned}
+Cost &= 8+\left\lceil \frac{8}{1} \right\rceil \cdot 4 \\
+     &= 8 + 32 = 40
+\end{aligned}
 $$
 
 所以最小 I/O 次数为：

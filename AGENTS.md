@@ -1,127 +1,53 @@
 # AGENTS.md
 
-## Astro Project Guidelines
+ZlogPro is a bilingual technical blog and documentation site built with Astro. Readers should reach the latest writing quickly and be able to read an entire article as static HTML.
 
-This is an Astro project.
+## Astro and dependency choices
 
-Use Astro Docs MCP for all Astro-specific questions, especially routing, content collections, MD/MDX, islands, integrations, config, SSR/static output, and deployment.
+- Use the Astro Docs MCP for all Astro-specific questions, including routing, content collections, Markdown/MDX, islands, integrations, rendering and deployment. Check the official documentation before editing `astro.config.mjs`. [Astro Docs MCP](https://mcp.docs.astro.build/mcp)
+- Use `.astro` for pages, layouts and static components. Put layouts in `src/layouts/`, reusable components in `src/components/` and collection entries in `src/content/`. Prefer semantic HTML, native controls, existing Tailwind utilities and shared styles. Add an abstraction when it removes real duplication.
+- When choosing or upgrading any part of the stack, use the newest mutually compatible stable releases and the latest compatible Node LTS. Check upstream releases, engine ranges and peer dependencies across Astro, its integrations, Vite, Tailwind and the content pipeline. If the newest stable release is incompatible, record the specific constraint.
+- Keep the whole toolchain current throughout the project's lifetime. During maintenance and feature work, check for stable updates to runtime and development dependencies, the package manager, build and test tools and CI actions. Adopt newer supported features when they improve the site, update the pins and lockfile together, and verify the production build and content tests. Keep KaTeX's CSS and font package on the same release as the renderer used by `rehype-katex`.
+- Keep `.node-version`, `package.json` (`engines` and `packageManager`), `pnpm-lock.yaml` and CI in sync. Reproduce installs with `pnpm install --frozen-lockfile`. Add a package only for a capability the platform and existing dependencies lack, or for a measured improvement. Compare build time for compiler changes and transferred bytes or load time for browser changes.
 
-Astro Docs MCP:
+## Design direction
 
-- https://mcp.docs.astro.build/mcp
+- Take the visual direction from OpenAI’s public research index and articles. Give the blog a modern, technically precise, minimalist editorial identity through typography, alignment, whitespace and restrained color. Use original compositions and assets. [OpenAI Research](https://openai.com/research/)
+- Read and apply the installed `frontend-design` skill for substantial frontend work. Inspect the current page, neighboring components and shared styles first. The user’s brief, repository palette, local fonts and localization rules take precedence. [Upstream frontend-design skill](https://github.com/anthropics/skills/tree/main/skills/frontend-design)
+- Give each page one composition that serves its content. On an archive, align dates and titles so readers can scan the entries. On an article, lead with the title and keep the opening paragraph within reach. On a narrow screen, put the documentation outline within reach without pushing the opening text below a long list of headings.
+- Align header, title, metadata, body, media and footer to a common responsive grid. Set long-form prose around `65–75ch`, with comfortable mixed Chinese/Latin line height. Let diagrams and tables use more width when necessary. Contain horizontal scrolling within wide tables and code blocks.
+- Reuse `src/styles/theme.css`. Pair warm off-white surfaces and near-black text with a restrained accent for links, focus and meaningful states. Tune the dark palette separately and check contrast for metadata, code and controls in both themes. Group content with spacing and fine rules. Use images that explain the subject. Avoid repetitive cards, pills, gradients, glow, glass effects and ornamental motion.
+- Use local serif faces for display titles, major headings and quotations. Use local sans serif for body text, navigation, controls, metadata and tables. Use sentence case for interface copy. Keep quotations italic and confine synthetic italics to quotations that need a CJK fallback. Use platform fallbacks for both scripts with zero font requests for interface and prose.
+- For code, prefer `Maple Mono NF CN`, `Maple Mono`, `Cascadia Code`, `Fira Code`, then `JetBrains Mono`, followed by CJK and system monospace fallbacks. Preserve ligatures. Bundling or downloading text fonts requires an explicit user request.
 
-Conventions:
+## Icons
 
-- Use `.astro` for pages, layouts, and static components.
-- Use `.md` for normal articles.
-- Use `.mdx` only when JSX/components are required.
-- Put content collections in `src/content/`.
-- Put reusable components in `src/components/`.
-- Put layouts in `src/layouts/`.
-- Keep client-side JavaScript minimal.
-- Prefer static rendering over client hydration.
-- Avoid unnecessary React/Vue/Svelte islands.
-- Check official Astro docs before changing `astro.config.mjs`.
+- Use Iconify with **Tabler Icons Outline** as the default UI family. For GitHub profile links use the official Octicons `mark-github-16` mark. Other brand symbols can come from a suitable local Iconify collection. [Tabler catalogue](https://tabler.io/icons) · [GitHub Octicons](https://primer.style/octicons/)
+- Generate icons in the existing Tailwind build. Install `@iconify/tailwind4` and only the required local collections, starting with `@iconify-json/tabler`, as dev dependencies. Use complete class names such as `icon-[tabler--search]`, including in state-to-icon maps. Emit only referenced SVGs in CSS. Icons must add zero browser JavaScript, icon-font downloads or external requests. [Iconify build-time usage](https://iconify.design/docs/usage/css/tailwind/tailwind4/)
+- Retire both `lucide-astro` and `@lucide/astro`. Use Iconify for every new or replaced icon. Migrate existing Lucide imports when working on those icons and remove the old dependency after its last use.
+- Keep size and stroke consistent and let monochrome icons inherit `currentColor`. Hide decorative icons with `aria-hidden="true"`. Give an icon-only button or link a localized accessible name on the control itself.
 
-Before finishing, run the project’s build command and fix errors.
+## Blog and documentation formats
 
-## Design Direction
+Both `src/content/blog/` and `src/content/docs/` must accept `.md` and `.mdx` against the schema in `src/content.config.ts`. Keep YAML frontmatter separate from the article body.
 
-Design quality is a functional requirement, not optional polish. Every frontend change must feel intentional, contemporary, and editorially composed.
+- **Markdown (`.md`).** Default to Markdown for ordinary writing. The body must support the full CommonMark grammar and all formal GitHub Flavored Markdown (GFM) extensions. Preserve nested lists and quotes, reference links, escapes, soft and hard breaks, fenced and indented code, and inline and block HTML. GFM adds aligned tables, task lists, strikethrough, extended autolinks and filtering of disallowed raw HTML tags. [CommonMark specification and examples](https://spec.commonmark.org/) · [GFM specification and examples](https://github.github.com/gfm/)
+- **MDX (`.mdx`).** Use MDX 3 when the entry needs imported components, JSX, JavaScript expressions or ESM exports. Use a compatible stable `@astrojs/mdx` integration. With Unified, check the resolved `@mdx-js/mdx` major in the lockfile. Keep GFM available for shared syntax. In MDX use fenced code blocks, explicit Markdown links in place of angle-bracket autolinks, closed JSX tags and `{/* comments */}`. Escape literal `<` and `{` in prose. [MDX syntax and differences](https://mdxjs.com/docs/what-is-mdx/)
+- Share the Astro Markdown processor configuration across both formats. Enable GFM once. Preserve the site’s footnotes, Shiki highlighting and KaTeX math as additional features. Keep parsing and highlighting at build time. [Astro Markdown processors](https://docs.astro.build/en/guides/markdown-content/#markdown-processors)
+- Keep `test.md` and `test-en.md` in the blog and `test.mdx` and `test-en.mdx` in the docs as paired, readable examples. When a fixture changes, update the same feature in both languages and link to the matching edition. Use an explicit CommonMark hard break when the reader should see two lines. Give GFM bare links an unambiguous boundary next to Chinese prose.
+- Run `pnpm run build` followed by `pnpm run test:content` for the official CommonMark and GFM examples, rendered HTML and both formats in both collections. Check the actual link text, destination and line breaks in both languages. Where the published GFM base and current CommonMark disagree, keep the original examples and assert the current CommonMark behavior explicitly.
+- When updating the MDX compiler or integration, also run `pnpm run test:mdx` against the installed compiler. Match the upstream suite to the compiler release and keep its test runtimes isolated from the site's dependencies. [MDX compiler tests](https://github.com/mdx-js/mdx/tree/main/packages/mdx/test)
 
-Use the visual principles of OpenAI's public articles, research pages, and blog as the primary reference: confident typography, disciplined grids, generous whitespace, strong content hierarchy, restrained color, and precise interaction details. Borrow the principles and level of craft, not exact page layouts, branding, or proprietary assets.
+## Language
 
-The desired character is:
+- Provide Simplified Chinese and English for every site-owned label, page introduction, date, search state and accessible name through the shared localization components. Preserve author-written titles, descriptions, tags and bodies unless the user requests a translation.
+- Set the entry’s `language` to its authored language. It defaults to `zh-CN`. Give separately authored translations the same `translationKey`, with at most one `zh-CN` entry and one `en` entry per key. Entries without a key stand alone.
+- The shared language control persists the preference locally and updates document language and metadata. Navigate to the paired entry when available. Otherwise keep the current article and switch the interface in place. Use static HTML, CSS and minimal framework-free JavaScript for this behavior.
+- Index published articles in their authored language and shared pages in both languages. Search both indexes from either interface, preserve native segmentation and stemming, and group matched translations. Check Chinese input method composition, English queries, mixed-script terms, category filters and empty results in the production preview.
 
-- Editorial rather than dashboard-like
-- Minimal but not generic or unfinished
-- Calm, intelligent, and technically credible
-- Spacious without wasting screen real estate
-- Expressive through typography, proportion, imagery, and rhythm rather than decorative effects
+## Loading and verification
 
-Before implementing a page or major component, identify its visual idea. A page should have at least one deliberate signature choice—such as a strong typographic opening, an editorial grid, art-directed imagery, an offset composition, or a distinctive divider rhythm—while remaining coherent with the rest of the site.
-
-## Layout & Composition
-
-- Build layouts on a consistent responsive grid with stable alignment between the header, title, metadata, body, media, and footer.
-- Use generous outer margins and vertical spacing to create hierarchy. Repetition should follow a clear spacing rhythm rather than arbitrary gaps.
-- Keep long-form body text at a comfortable reading width, generally `65–75ch`. Allow titles, lead text, diagrams, tables, and important media to use wider or full-bleed treatments when that improves the composition.
-- Prefer editorial composition over a collection of boxed cards. Use whitespace, rules, typography, and alignment as the primary grouping tools.
-- Deliberate asymmetry is welcome on larger screens, but the reading order must remain obvious and collapse cleanly on mobile.
-- Large hero typography is allowed when it creates meaningful hierarchy; avoid empty, oversized hero sections that push useful content below the fold.
-- Mobile is a designed state, not a compressed desktop layout. Reconsider type scale, spacing, navigation, media crops, and stacking at narrow widths.
-
-## Typography
-
-- Typography should carry most of the visual identity. Use a clear display/body/metadata hierarchy and a restrained number of weights and sizes.
-- Use a zero-request, platform-aware font stack. Favor characterful local faces first, then closely matched high-coverage system fonts for Chinese and Latin; accept small platform differences instead of downloading fonts at runtime.
-- Use serif type as an editorial accent for display titles, major article headings, content titles, and quotations. Keep body copy, navigation, metadata, controls, tables, and other functional UI in sans serif so hierarchy remains clear and technical content stays easy to scan.
-- Choose serif and sans-serif fallbacks with compatible proportions and restrained weights. Quotations should remain italic; allow style synthesis only within quotations when a CJK font has no native italic face. Avoid global synthetic italics, cramped tracking, or decorative serif type in dense interface copy.
-- Do not bundle web fonts or introduce requests to Google Fonts or another font CDN unless the user explicitly asks for hosted fonts. Font loading must not delay first render or increase the initial payload.
-- For code, prefer locally installed ligature fonts in this order: `Maple Mono NF CN`, `Maple Mono`, `Cascadia Code`, `Fira Code`, and `JetBrains Mono`. Keep high-coverage CJK monospace and platform monospace fallbacks, and preserve CSS ligature features where the selected font supports them.
-- Never claim pixel-identical typography across devices without a hosted font. Judge the stack by visual compatibility, script coverage, metrics, and graceful fallback.
-- Favor confident, tightly composed headings and highly readable body copy. Tune line height, measure, tracking, and paragraph spacing deliberately.
-- Use sentence case by default. Reserve uppercase and wide letter spacing for short labels, kickers, and metadata.
-- Preserve correct Chinese and Latin mixed-script typography. Avoid cramped Chinese line height, awkward forced letter spacing, and unexplained font changes.
-- Use monospace only for code, commands, technical identifiers, and small functional labels where appropriate.
-
-## Color, Surfaces & Imagery
-
-- Start from a warm white/off-white and near-black neutral system, with restrained grays for hierarchy. Dark mode should feel designed independently, not mechanically inverted.
-- Use accent color sparingly and with semantic or editorial purpose. Do not add color merely to make a page feel more designed.
-- Maintain accessible contrast for text, controls, focus states, code, and muted metadata.
-- Prefer flat surfaces, fine dividers, tonal sections, and subtle state changes. Shadows should be rare and soft; elevation must communicate hierarchy.
-- Images, diagrams, and illustrations should be art-directed: use intentional aspect ratios, crops, captions, placement, and responsive behavior. Do not use generic stock imagery or decorative filler.
-- Reuse design tokens from `src/styles/theme.css`; add new tokens only when they represent a recurring semantic decision across light and dark themes.
-
-## Interaction & Motion
-
-- Interactions should feel immediate, quiet, and precise. Hover and focus states must improve affordance without causing layout shift.
-- Use motion only to clarify navigation, state change, hierarchy, or continuity. Favor short fades, reveals, and small positional transitions.
-- Respect `prefers-reduced-motion`, keyboard navigation, visible focus, and touch target sizing.
-- Do not hide essential content or controls behind hover-only behavior.
-
-## Visual Anti-Patterns
-
-Avoid:
-
-- Generic template output or a page that looks like unstyled documentation
-- Dashboard/SaaS landing-page conventions when the content calls for an editorial layout
-- Card grids for every content type, excessive pills, floating rounded containers, and repeated boxed sections
-- Colorful gradients, glassmorphism, neon glows, heavy shadows, and ornamental blur
-- Arbitrary oversized headings, excessive border radii, decorative icons, and animation without narrative purpose
-- Copying OpenAI logos, exact branded compositions, or proprietary visual assets
-- Visual noise that competes with reading, scanning, or technical content
-
-## Component & Icon Rules
-
-- Prefer semantic HTML and accessible markup.
-- Keep components small and reusable.
-- Use Tailwind utility classes directly when reasonable.
-- Avoid deeply nested component abstractions.
-- Use `lucide-astro` for all icons.
-- Keep icon usage minimal, visually consistent, and functional. Do not use icons as decoration when text is clearer.
-- Reuse established primitives and tokens before introducing one-off values, but do not force every section into the same component shape.
-
-## Content & Performance
-
-- Optimize for fast static page loads.
-- Prefer local assets when practical.
-- Avoid large client-side dependencies.
-- Keep CSS lightweight and predictable.
-- Preserve good typography and reading width.
-- Keep all site-owned interface copy available in Simplified Chinese and English through the shared localization components and language state. This includes navigation, controls, page introductions, dates, search feedback, accessibility labels, and article-adjacent UI.
-- Do not automatically translate author-written titles, descriptions, tags, article bodies, or documentation content. Preserve them exactly as authored unless the user explicitly requests a translated edition.
-- Set the collection `language` frontmatter field when authored content is not Simplified Chinese; it defaults to `zh-CN` and must describe the content itself, independently of the interface language.
-- Keep each authored translation as its own content entry and connect versions with the same optional `translationKey`. A key may contain at most one `zh-CN` entry and one `en` entry; entries without a key remain standalone content.
-- When a paired translation exists, the shared language control should navigate to that version. When no translation exists, preserve the current article and switch only the site-owned interface copy.
-- Implement interface language switching with static HTML, CSS, and minimal framework-free JavaScript. Persist the preference locally, update the document language and metadata, and avoid duplicating content routes solely for UI translation.
-
-## Frontend Workflow & Quality Bar
-
-- Inspect the existing page, neighboring components, and shared styles before changing UI. Preserve useful visual language while improving weak or generic areas.
-- For substantial UI work, validate the result at representative mobile and desktop widths, in both light and dark themes when supported.
-- Review the rendered page, not only the source code. Check hierarchy, alignment, line length, wrapping, spacing rhythm, image treatment, hover/focus states, and content density.
-- Verify keyboard use and reduced-motion behavior for interactive changes.
-- Do not call a design complete if it is merely functional. It should have a clear visual idea, polished responsive behavior, and no obvious placeholder treatment.
-- Before finishing, run the project build and fix errors. Report warnings separately and do not treat a successful exit code as proof that the visual result is correct.
+- Pre-render the reading path. Add client JavaScript only for an interaction that needs it, and hydrate only the affected component. Load Pagefind on demand for search. Serve local, appropriately sized images with intrinsic dimensions. Load below-the-fold media lazily and let the main above-the-fold image load eagerly.
+- For changes affecting delivery, compare cold loads of the same production route before and after with the same mobile viewport and network settings. Check request count, compressed CSS/JS bytes, largest contentful paint and layout shift. Where field data exists, target LCP ≤ 2.5 s, INP ≤ 200 ms and CLS ≤ 0.1 at the 75th percentile on mobile and desktop separately. [Core Web Vitals](https://web.dev/articles/vitals)
+- For substantial UI changes, inspect rendered pages with real Chinese and English content on mobile and desktop in both themes. Check reading order, wrapping, overflow, focus visibility, touch targets and keyboard access. Keep essential controls available without hover. Respect `prefers-reduced-motion` and keep state transitions free of layout shift.
+- Before finishing, run `pnpm run build` to build the static site and Pagefind index. Fix build errors and report warnings separately.

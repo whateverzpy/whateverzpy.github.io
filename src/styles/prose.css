@@ -1,127 +1,86 @@
 @layer components {
 	.prose-content {
-		@apply mx-auto mt-10 max-w-[760px] text-[1rem] leading-8;
-		color: var(--site-text);
+		line-height: 1.88;
+		line-break: strict;
+		overflow-wrap: anywhere;
 	}
 
-	.prose-content > :first-child {
-		@apply mt-0;
-	}
+	.prose-content:lang(en) { line-height: 1.76; }
 
-	.prose-content > :last-child {
-		@apply mb-0;
-	}
-
-	.prose-content h1,
-	.prose-content h2,
-	.prose-content h3,
-	.prose-content h4,
-	.prose-content h5,
-	.prose-content h6 {
-		@apply scroll-mt-24 font-semibold tracking-normal;
-		color: var(--site-text);
-	}
-
-	.prose-content h1 {
-		@apply mt-12 mb-5 text-3xl leading-tight;
-	}
-
-	.prose-content h2 {
-		@apply mt-11 mb-4 text-2xl leading-snug;
-	}
-
-	.prose-content h1,
-	.prose-content h2 {
+	.prose-content :is(h1, h2, h3, h4, h5, h6) {
+		margin-block: 1.65em .65em;
 		font-family: var(--font-serif);
-		font-weight: 500;
+		font-weight: 600;
+		line-height: 1.47;
+		text-wrap: pretty;
 	}
 
-	.prose-content h3 {
-		@apply mt-9 mb-3 text-xl leading-snug;
+	.prose-content h1 { font-size: clamp(1.6rem, 4vw, 1.8em); }
+	.prose-content h2 { font-size: clamp(1.4rem, 3.6vw, 1.55em); }
+	.prose-content h3 { font-size: clamp(1.3rem, 3vw, 1.3em); }
+	.prose-content h4 { font-size: 1.14em; }
+	.prose-content :is(h5, h6) { font-size: 1em; color: var(--site-text-muted); }
+
+	.prose-content :is(p, ul, ol, blockquote, table, pre, details) {
+		margin-block: 1.15em;
 	}
 
-	.prose-content h4 {
-		@apply mt-8 mb-3 text-lg;
-	}
-
-	.prose-content h5,
-	.prose-content h6 {
-		@apply mt-7 mb-2 text-base;
-		color: var(--site-text-muted);
-	}
-
-	.prose-content p,
-	.prose-content ul,
-	.prose-content ol,
-	.prose-content blockquote,
-	.prose-content table,
-	.prose-content pre,
-	.prose-content details {
-		@apply my-5;
-	}
-
-	.prose-content p {
-		color: var(--site-text);
-	}
+	.prose-content :is(h1, h2, h3, h4) + :is(h2, h3, h4, h5) { margin-top: .9em; }
+	.prose-content :is(h1, h2, h3, h4, h5, h6) + :is(p, ul, ol) { margin-top: 0; }
+	.prose-content > :first-child { margin-top: 0; }
+	.prose-content > :last-child { margin-bottom: 0; }
 
 	.prose-content a {
-		@apply underline;
-		color: var(--site-text);
+		text-decoration: underline;
+		color: var(--site-accent);
 	}
 
-	.prose-content a:hover {
-		color: var(--site-link-hover);
-	}
+	.prose-content a:hover { color: var(--site-accent-hover); }
+	.prose-content strong { font-weight: 600; }
 
-	.prose-content strong {
-		@apply font-semibold;
-	}
-
-	.prose-content code {
-		@apply rounded-md px-1.5 py-0.5 text-[0.88em];
+	.prose-content :not(pre) > code {
+		padding: .1em .3em;
+		border-radius: .2em;
+		font-size: .9em;
 		background: var(--site-code-bg);
-		border: 1px solid var(--site-border);
+		box-decoration-break: clone;
+	}
+
+	.prose-content pre, .prose-content code {
 		font-family: var(--font-mono);
-		font-feature-settings: "calt" 1, "liga" 1;
-		font-variant-ligatures: contextual common-ligatures;
-	}
-
-	.prose-content .katex-display {
-		@apply overflow-x-auto overflow-y-hidden py-2;
-	}
-
-	.prose-content .katex {
-		font-size: 1.06em;
+		text-autospace: no-autospace;
 	}
 
 	.prose-content pre {
-		@apply overflow-x-auto rounded-lg border p-4 text-sm leading-6;
-		background: var(--site-pre-bg) !important;
+		@apply overflow-x-auto rounded-sm border p-4;
+		background: var(--site-pre-bg);
 		border-color: var(--site-border);
+		font-size: clamp(.9rem, .83rem + .13vw, .975rem);
+		line-height: 1.75;
+		white-space: pre;
+		overflow-wrap: normal;
 	}
 
-	:root[data-theme="dark"] .prose-content .astro-code,
-	:root[data-theme="dark"] .prose-content .astro-code span {
-		background-color: var(--shiki-dark-bg) !important;
-		color: var(--shiki-dark) !important;
-		font-style: var(--shiki-dark-font-style) !important;
-		font-weight: var(--shiki-dark-font-weight) !important;
-		text-decoration: var(--shiki-dark-text-decoration) !important;
+	.prose-content .katex {
+		font-size: 1.08em;
+		overflow-wrap: normal;
 	}
 
-	@media (prefers-color-scheme: dark) {
-		:root:not([data-theme]) .prose-content .astro-code,
-		:root:not([data-theme]) .prose-content .astro-code span {
-			background-color: var(--shiki-dark-bg) !important;
-			color: var(--shiki-dark) !important;
-			font-style: var(--shiki-dark-font-style) !important;
-			font-weight: var(--shiki-dark-font-weight) !important;
-			text-decoration: var(--shiki-dark-text-decoration) !important;
+	.prose-content .katex-display {
+		margin: 1.3em 0;
+		padding-block: .5em;
+		overflow-x: auto;
+		overflow-y: hidden;
+	}
+
+	.prose-content .katex-display > .katex { min-width: max-content; font-size: 1.15em; }
+
+	/* Shiki provides both palettes inline. */
+	:root {
+		@variant night {
+			.astro-code { background-color: var(--shiki-dark-bg) !important; }
+			.astro-code, .astro-code span { color: var(--shiki-dark) !important; }
 		}
-	}
-
-	.prose-content pre code {
-		@apply rounded-none border-0 bg-transparent p-0 text-inherit;
 	}
 
 	.prose-content ul,
@@ -150,22 +109,28 @@
 	}
 
 	.prose-content li {
-		@apply my-2 pl-1;
+		margin-block: .45em;
+		padding-left: .25em;
 	}
 
 	.prose-content li::marker {
-		color: var(--site-text-soft);
+		color: var(--site-accent);
 	}
 
 	.prose-content blockquote {
 		@apply border-l-2 pl-5;
-		border-color: var(--site-border-strong);
+		border-color: var(--site-accent-border);
 		color: var(--site-text-muted);
 		font-family: var(--font-serif);
-		font-size: 1.05em;
+		font-size: 1.1em;
 		font-style: italic;
 		font-synthesis: style;
 		line-height: 1.9;
+	}
+
+	/* Apply the quote scale once; nested quotes inherit instead of compounding it. */
+	.prose-content blockquote blockquote {
+		font-size: inherit;
 	}
 
 	.prose-content hr {
@@ -174,12 +139,26 @@
 	}
 
 	.prose-content table {
-		@apply w-full table-auto border-collapse text-sm;
+		display: block;
+		overflow-wrap: normal;
+		width: fit-content;
+		max-width: 100%;
+		margin-inline: auto;
+		overflow-x: auto;
+		border: 1px solid var(--site-border);
+		font-family: var(--font-sans);
+		border-collapse: separate;
+		border-spacing: 0;
+		background: var(--site-surface);
+		font-size: .9375rem;
+		line-height: 1.75;
+		scrollbar-width: thin;
 	}
 
 	.prose-content th,
 	.prose-content td {
-		@apply border-b px-3 py-2 align-top;
+		@apply border-b align-top;
+		padding: .75rem 1rem;
 		border-color: var(--site-border);
 		text-align: left;
 	}
@@ -188,6 +167,21 @@
 		@apply font-semibold;
 		background: var(--site-muted);
 		color: var(--site-text);
+	}
+
+	.prose-content tbody tr:last-child td {
+		border-bottom: 0;
+	}
+
+	.prose-content tbody tr:nth-child(even) {
+		background: var(--site-muted);
+	}
+
+	@media (max-width: 599px) {
+		.prose-content th,
+		.prose-content td {
+			padding: .625rem .75rem;
+		}
 	}
 
 	.prose-content th[align="left"],
@@ -206,12 +200,12 @@
 	}
 
 	.prose-content img {
-		@apply my-8 rounded-lg border;
+		@apply my-8 rounded-sm border;
 		border-color: var(--site-border);
 	}
 
 	.prose-content details {
-		@apply rounded-lg border p-4;
+		@apply rounded-sm border p-4;
 		background: var(--site-surface);
 		border-color: var(--site-border);
 	}
@@ -220,15 +214,30 @@
 		@apply cursor-pointer font-medium;
 	}
 
-	.prose-content :is(p, li, blockquote, td, th):has(:target),
-	.prose-content .is-target-context-highlight {
-		@apply rounded-md;
-		animation: target-context-highlight 1.8s ease-out;
+	.prose-content .footnotes {
+		margin-top: 2.5rem;
+		border-top: 1px solid var(--site-border);
+		font-size: .9em;
 	}
 
+	.prose-content .footnotes h2 {
+		margin-top: 1.25em;
+		font-size: 1.25em;
+	}
+
+	.prose-content .entry-card {
+		border-block: 1px solid var(--site-border);
+		padding-block: 1.25rem;
+	}
+	.prose-content .entry-card > h3 { margin-top: 0; }
+
 	.prose-content [id]:target,
-	.prose-content .is-target-highlight {
-		@apply rounded-md;
-		animation: target-anchor-highlight 1.4s ease-out;
+	.prose-content :is(p, li):has(:target) {
+		animation: indicate-target 1.6s ease-out;
+	}
+
+	@keyframes indicate-target {
+		from { background-color: var(--site-target-bg); }
+		to { background-color: transparent; }
 	}
 }

@@ -1,0 +1,151 @@
+@import "./prose.css";
+@import "./components/code.css";
+@reference "tailwindcss";
+@reference "./theme.css";
+
+@layer components {
+	/* About 74 characters in Source Sans 3. Keep the measure stable during swap. */
+	.reader-article {
+		display: grid;
+		grid-template-columns: minmax(0, 37em);
+		justify-content: center;
+		align-items: start;
+		font-size: clamp(1.0625rem, 1rem + .13vw, 1.125rem);
+		--article-gap: clamp(2.25rem, 4.5vw, 3.75rem);
+	}
+
+	.article-header {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.5rem;
+		align-items: center;
+		padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+		border-bottom: 1px solid var(--site-border);
+	}
+	.article-back-link {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		gap: .5rem;
+		margin-top: -.7rem;
+		font-size: .875rem;
+		color: var(--site-accent);
+	}
+	.article-back-link:hover { text-decoration: underline; }
+	.article-title {
+		font-weight: 500;
+		font-size: clamp(2rem, 3.8vw, 3rem);
+		margin-top: .5rem;
+		letter-spacing: .01em;
+		line-height: 1.35;
+	}
+	.article-title:lang(en) { letter-spacing: -.03em; }
+	.article-dek {
+		max-width: 32em;
+		margin-top: .85rem;
+		color: var(--site-text-muted);
+		font: 400 clamp(1.1rem, 1.7vw, 1.3rem)/1.75 var(--font-serif);
+		text-wrap: pretty;
+	}
+	.article-meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: .35rem 1.25rem;
+		margin-top: 1.25rem;
+		font-size: .875rem;
+		color: var(--site-text-muted);
+	}
+	.article-meta > span { color: var(--site-text); }
+	.article-header .tag-list { margin-top: .55rem; }
+	.hero-image {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 2.65;
+		object-fit: cover;
+	}
+
+	.article-main { min-width: 0; margin-top: clamp(1.75rem, 3.5vw, 3rem); }
+	.article-nav {
+		display: flex;
+		gap: 1.25rem;
+		border-top: 1px solid var(--site-border);
+		margin-top: 3.75rem;
+		padding-top: 1.5rem;
+		font-size: .85rem;
+		color: var(--site-text-muted);
+	}
+	.article-nav a { flex: 1; }
+	.article-nav [rel="next"] { text-align: right; }
+	.article-nav strong {
+		display: block;
+		margin-top: .5rem;
+		font: 500 1.15rem/1.55 var(--font-serif);
+		color: var(--site-text);
+	}
+	.article-nav a:hover strong { color: var(--site-accent); }
+
+	.article-toc {
+		font-size: .9rem;
+		border-bottom: 1px solid var(--site-border);
+	}
+	.article-toc summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		min-height: 3.2rem;
+		color: var(--site-accent);
+		font: 500 1.125rem/1.5 var(--font-serif);
+		list-style: none;
+	}
+	.article-toc summary::-webkit-details-marker { display: none; }
+	.article-toc [open] summary [aria-hidden] { transform: rotate(180deg); }
+	.article-toc nav {
+		max-height: 42dvh;
+		overflow-y: auto;
+		scrollbar-width: thin;
+		margin-bottom: .75rem;
+	}
+	.article-toc a {
+		display: block;
+		border-left: 1px solid var(--site-border);
+		padding: .65rem .5rem .65rem calc(.9rem + var(--toc-depth) * .9rem);
+		color: var(--site-text-muted);
+		line-height: 1.65;
+	}
+	.article-toc a:hover { color: var(--site-text); }
+	.article-toc a:focus-visible { outline-offset: -2px; }
+	.article-toc a[aria-current] {
+		border-left-color: var(--site-accent);
+		color: var(--site-accent);
+	}
+
+	@media (min-width: 761px) {
+		.article-header:has(img) {
+			grid-template-columns: minmax(0, 1fr) 34%;
+			gap: var(--article-gap);
+		}
+		.hero-image { aspect-ratio: 1.5; }
+	}
+
+	@media (min-width: 64rem) {
+		.reader-article:has(.article-toc) {
+			grid-template-columns: minmax(0, 37em) minmax(13rem, 1fr);
+			column-gap: var(--article-gap);
+		}
+		.article-toc {
+			grid-column: 2;
+			grid-row: 2;
+			position: sticky;
+			top: 1.25rem;
+			margin-top: 2.125rem;
+			border-bottom: 0;
+			font-size: .875rem;
+		}
+		.article-toc nav { max-height: calc(100dvh - 7rem); }
+		.article-toc a { padding-block: .45rem; }
+		.article-main { grid-column: 1; grid-row: 2; }
+	}
+}

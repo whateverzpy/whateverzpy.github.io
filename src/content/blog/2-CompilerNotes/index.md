@@ -228,8 +228,10 @@ $\text{LL}(1)$ 中，第一个 L 表示从左到右扫描输入，第二个 L �
 可以通过引入新的变量 $A'$，将左递归的产生式 $A \to A\alpha | \beta$ 替换为如下的非左递归产生式：
 
 $$
-A \to \beta A' \\
-A' \to \alpha A' | \varepsilon
+\begin{aligned}
+A &\to \beta A' \\
+A' &\to \alpha A' | \varepsilon
+\end{aligned}
 $$
 
 ---

@@ -1,0 +1,66 @@
+---
+import type { MarkdownHeading } from 'astro';
+import LocalizedText from './LocalizedText.astro';
+interface Props { headings: MarkdownHeading[] }
+const headings = Astro.props.headings.filter(heading => heading.depth <= 3);
+const minDepth = Math.min(...headings.map(heading => heading.depth));
+---
+{headings.length > 0 && <aside class="article-toc" data-pagefind-ignore="all">
+  <details data-toc>
+    <summary><LocalizedText zh="本页目录" en="On this page" /><span class="icon-[tabler--chevron-down] shrink-0 size-4" aria-hidden="true"></span></summary>
+    <nav aria-label="文章目录" data-i18n-aria-label-zh="文章目录" data-i18n-aria-label-en="Table of contents"><ol>
+      {headings.map(heading => (
+        <li style={`--toc-depth: ${heading.depth - minDepth}`}>
+          <a href={`#${heading.slug}`} data-toc-link>
+            {heading.slug === 'footnote-label' ? <LocalizedText zh="脚注" en="Footnotes" /> : heading.text}
+          </a>
+        </li>
+      ))}
+    </ol></nav>
+  </details>
+</aside>}
+<script>
+  const toc = document.querySelector<HTMLDetailsElement>('[data-toc]');
+  if (toc) {
+    const desktop = window.matchMedia('(min-width: 64rem)');
+    const syncLayout = () => { toc.open = desktop.matches; };
+    syncLayout();
+    desktop.addEventListener('change', syncLayout);
+    const links = [...toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
+    const items = links.map(link => ({ link, heading: document.getElementById(decodeURIComponent(link.hash.slice(1))) })).filter(item => item.heading);
+    let scheduled = false;
+    let previousActive: HTMLAnchorElement | undefined;
+    const update = () => {
+      scheduled = false;
+      // The headings are in reading order. Avoid measuring the entire article on scroll.
+      let low = 0, high = items.length;
+      while (low < high) {
+        const mid = (low + high) >>> 1;
+        if (items[mid].heading!.getBoundingClientRect().top <= 80) low = mid + 1;
+        else high = mid;
+      }
+      const active = items[Math.max(0, low - 1)];
+      if (active?.link === previousActive) return;
+      previousActive?.removeAttribute('aria-current');
+      active?.link.setAttribute('aria-current', 'location');
+      // Keep the current chapter visible inside long desktop directories.
+      if (desktop.matches && active && toc.open) {
+        const panel = toc.querySelector('nav')!;
+        const panelRect = panel.getBoundingClientRect();
+        const linkRect = active.link.getBoundingClientRect();
+        if (linkRect.top < panelRect.top || linkRect.bottom > panelRect.bottom) {
+          panel.scrollTop += linkRect.top - panelRect.top - panel.clientHeight / 3;
+        }
+      }
+      previousActive = active?.link;
+    };
+    window.addEventListener('scroll', () => {
+      if (!scheduled) { scheduled = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', update);
+    toc.addEventListener('click', event => {
+      if (event.target instanceof Element && event.target.closest('[data-toc-link]') && !desktop.matches) toc.open = false;
+    });
+    update();
+  }
+</script>

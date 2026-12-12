@@ -19,13 +19,12 @@ const posts = groupLocalizedEntries(
 	description="ZlogPro 的博客文章"
 	descriptionEn="Blog posts from ZlogPro"
 >
-	<section class="page-section article-header">
-		<p class="page-kicker">Blog</p>
-		<h1 class="page-heading"><LocalizedText zh="文章" en="Blog" /></h1>
+	<section class="listing-header" data-pagefind-body data-pagefind-meta="category:Site" data-pagefind-filter="section:Site">
+		<h1 class="page-heading" data-pagefind-meta="title"><LocalizedText zh="文章" en="Blog" /></h1>
 		<p class="page-description">
 			<LocalizedText
-				zh="按时间整理的博客文章，记录项目过程、技术试验和阶段性思考。"
-				en="Chronological notes on projects, technical experiments, and work in progress."
+				zh="项目、技术与学习中的笔记。"
+				en="Notes on projects, technology, and learning."
 			/>
 		</p>
 	</section>
@@ -36,8 +35,8 @@ const posts = groupLocalizedEntries(
 		data-i18n-aria-label-zh="文章列表"
 		data-i18n-aria-label-en="Blog posts"
 	>
-		{posts.map((group) => (
-			<LocalizedEntry entries={group.entries} pathPrefix="/blog" mode="row" meta="date" />
+		{posts.map((group, index) => (
+			<LocalizedEntry entries={group.entries} pathPrefix="/blog" mode={index === 0 ? "featured" : "row"} />
 		))}
 	</section>
 </Layout>

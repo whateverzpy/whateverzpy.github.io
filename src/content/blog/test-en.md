@@ -1,8 +1,8 @@
 ---
 title: "Markdown Feature Test"
-description: "A rendering test for Markdown, GFM, and frontmatter in Astro"
+description: "CommonMark blocks and inlines, with examples of all five GitHub Flavored Markdown extensions."
 pubDate: 2026-05-12
-updatedDate: 2026-05-12
+updatedDate: 2026-11-22
 author: "Leo Zhu"
 tags:
   - Astro
@@ -11,207 +11,134 @@ tags:
 draft: false
 language: en
 translationKey: markdown-rendering-test
-heroImage: "./hero-test.png"
 ---
 
-# H1 Heading
+This article shows how the site renders CommonMark and GitHub Flavored Markdown (GFM). The [MDX examples](/docs/test-en/) cover components. To check the published specification examples and the generated pages, run `pnpm run build` followed by `pnpm run test:content` from the project root.
 
-This article tests Astro's Markdown rendering.
+## Headings and thematic breaks
 
-## H2 Heading
+These are the six ATX heading levels. The first heading also uses optional closing hashes.
 
-### H3 Heading
+# Level one #
+## Level two
+### Level three
+#### Level four
+##### Level five
+###### Level six
 
-#### H4 Heading
+Setext level one
+================
 
-##### H5 Heading
+Setext level two
+----------------
 
-###### H6 Heading
+***
 
----
+## Paragraphs, line breaks and entities
 
-## Paragraphs and line breaks
+A soft line break
+continues the same paragraph. End a line with a backslash or at least two spaces to insert a hard break.\
+A new line starts here.
 
-This is the first paragraph. An ordinary line break in Markdown usually does not create a new paragraph.
+Backslash escapes preserve literal \*asterisks\* and \[brackets\]. Entities can be named (&copy;), decimal (&#38;) or hexadecimal (&#x4E2D;). Straight quotes around "Astro" and three hyphens --- retain their original characters.
 
-This is the second paragraph.
+## Emphasis, code and precedence
 
-Two trailing spaces create a soft line break.  
-This is the next line in the same paragraph.
+*Italic*, _also italic_, **bold**, __also bold__, and ***nested emphasis***. Double backticks can enclose a single backtick, as in `` a`b ``. The asterisks in `**literal text**` stay visible.
 
----
+Four spaces or a tab can introduce an indented code block.
 
-## Emphasis
+    alpha = 1
+    beta  = 2
 
-Plain text.
+~~~js
+const literal = "**keep the asterisks**";
+~~~
 
-*Italic*
-
-**Bold**
-
-***Bold italic***
-
-~~Strikethrough~~
-
-`Inline code`
-
----
-
-## Links
-
-[Astro website](https://astro.build)
-
-Autolink: https://astro.build
-
----
-
-## Images
-
-![Test image](./hero-test.png)
-
----
-
-## Unordered lists
-
-- First item
-- Second item
-  - Nested item A
-  - Nested item B
-- Third item
-
-## Ordered lists
-
-1. First step
-2. Second step
-   1. Substep
-   2. Substep
-3. Third step
-
-## Task lists
-
-- [x] Completed
-- [ ] Not completed
-- [ ] Continue testing
-
----
-
-## Blockquotes
-
-> This is a first-level blockquote.
->
-> > This is a nested blockquote.
->
-> A blockquote can also contain **bold text** and `code`.
-
----
-
-## Tables
-
-| Feature | Markdown | Astro |
-|:---|:---:|---:|
-| Headings | Supported | Supported |
-| Tables | Supported by GFM | Supported |
-| Task lists | Supported by GFM | Supported |
-| Components | Not supported | Use MDX |
-
----
-
-## Code blocks
-
+````text
 ```js
-const site = "Astro";
-
-function greet(name) {
-  return `Hello, ${name}!`;
-}
-
-console.log(greet(site));
+console.log("inner fence");
 ```
+````
 
-```ts
-type Post = {
-  title: string;
-  pubDate: Date;
-  draft?: boolean;
-};
+## Block quotes and lists
 
-const post: Post = {
-  title: "Markdown Feature Test",
-  pubDate: new Date("2026-05-12"),
-};
-```
+> A single quotation\
+> spans two lines.
+>
+> > A nested quotation can include **emphasis**.
+>
+> - A list inside the quotation
 
-```bash
-pnpm create astro@latest
-pnpm astro add mdx
-pnpm dev
-```
+3. An ordered list starting at three
+4. The next item
+   - A nested bullet
+   - Another tight item
 
-```ansi
-[1;31mERROR[0m
-[1;32mSUCCESS[0m
-[1;33mWARNING[0m
-```
+- An item with more than one paragraph.
 
----
+  This is the second paragraph of the same item.
 
-## HTML
+- The next item.
 
-<div class="custom-html-block">
-  <p>HTML can be written directly in Markdown.</p>
-</div>
+## Links, images and raw HTML
+
+An [inline link](https://commonmark.org "CommonMark"), a [full reference][spec], a [spec][] reference and a shortcut [spec] each demonstrate a link form. Angle-bracket autolinks support both <https://example.org/guide> and <reader@example.org>.
+
+[spec]: https://spec.commonmark.org/ "CommonMark specification"
+
+![Local image example][swatch]
+
+[swatch]: ./hero-test.png "Reference-style image"
+
+Inline HTML can mark a key such as <kbd>Enter</kbd>. Use the keyboard to open the following HTML block.
 
 <details>
-  <summary>Click to expand</summary>
+<summary>Open the HTML example</summary>
 
-This content is inside the details element.
+This is a **Markdown paragraph** inside the open block.
 
 </details>
 
----
+## GFM tables
 
-## Footnotes
+| Syntax | Centered | Right-aligned |
+| :--- | :---: | ----: |
+| Escaped pipe A\|B | **Emphasis** | 128 |
+| Empty cell | | 4 |
 
-This sentence has a footnote.[^note]
+## GFM tasks, strikethrough and extended autolinks
 
-[^note]: This is the footnote content.
+- [x] Completed task
+- [ ] Open task
+  - [X] Completed subtask
 
----
+~~A withdrawn conclusion~~.
 
-## Escaped characters
+These five addresses are written as bare links in the source.
 
-\*This will not become italic\*
+- Bare domain www.example.org
+- Full URL https://example.org/notes
+- Email reader@example.org
+- Mail scheme mailto:reader@example.org
+- XMPP address with a resource xmpp:reader@example.org/desktop
 
-\# This will not become a heading
+Observe the punctuation around this URL (https://example.org/notes).
 
----
+## GFM raw HTML filtering
 
-## Special characters
+The source below appears as text in the rendered page.
 
-English punctuation: , . ! ? ; :
+<textarea>Filtered sample</textarea>
 
-Symbols: & < > " '
+## Site extensions
 
-Emoji: 🚀 🧪 📚
+A footnote links back to its reference.[^note] The inline equation $E = mc^2$ and the display equation below render at build time.
 
----
-
-## Mathematical formula test
-
-If remark-math and rehype-katex are installed and configured, you can test:
-
-Inline formula: $E = mc^2$
-
-Display formula:
+[^note]: This is the sample footnote.
 
 $$
 f(x) = x^2 + 2x + 1
 $$
 
-Without a configured math plugin, this content will usually be handled as plain text.
-
----
-
-## Conclusion
-
-If everything above renders correctly, the basic Markdown test has passed.
+[CommonMark specification](https://spec.commonmark.org/) · [GFM specification](https://github.github.com/gfm/)

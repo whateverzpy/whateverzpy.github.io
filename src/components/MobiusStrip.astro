@@ -1,0 +1,31 @@
+---
+// Orthographic projection of a Möbius strip. Offset follows a strand across one turn.
+const steps = 10;
+const arc = 2 * Math.PI / steps;
+function strand(offset: number) {
+  // Endpoint or Bézier handle along its tangent.
+  function knot(t: number, handle = 0) {
+    const twist = t / 2 + .73;
+    const u = offset * Math.cos(twist);
+    const v = offset * Math.sin(twist);
+    const x = (1 + u) * Math.cos(t);
+    const y = (1 + u) * Math.sin(t);
+    const dx = -y - v / 2 * Math.cos(t);
+    const dy = x - v / 2 * Math.sin(t);
+    const a = .44 * (y + handle * dy) - .898 * (v + handle * u / 2);
+    return `${Math.round(448 * (x + handle * dx))} ${Math.round(448 * a)}`;
+  }
+  let d = `M${knot(0)}C${knot(0, arc / 3)} `;
+  for (let i = 1; i <= steps; i++) {
+    d += `${i === 1 ? '' : 'S'}${knot(i * arc, -arc / 3)} ${knot(i * arc)}`;
+  }
+  return d;
+}
+
+// Narrow screens show every other strand.
+const curves = Array.from({ length: 37 }, (_, i) => strand(.93 * (i / 18 - 1)));
+---
+<svg class="mobius-strip" aria-hidden="true" viewBox="-752 -415 1534 1006" fill="none" stroke="currentColor" stroke-width="3.6">
+  <path d={curves.filter((_, i) => i % 2 === 0).join('')} />
+  <path d={curves.filter((_, i) => i % 2 === 1).join('')} />
+</svg>

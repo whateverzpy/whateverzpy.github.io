@@ -1,62 +1,48 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import CoverImage from './CoverImage.astro';
 import LocalizedDate from './LocalizedDate.astro';
-
-type Entry = CollectionEntry<'blog'> | CollectionEntry<'docs'>;
+import LocalizedText from './LocalizedText.astro';
+import '../styles/components/card.css';
 
 interface Props {
-	entries: Entry[];
+	entries: (CollectionEntry<'blog'> | CollectionEntry<'docs'>)[];
 	pathPrefix: '/blog' | '/docs';
-	mode: 'compact' | 'row';
-	meta: 'date' | 'id';
+	mode: 'compact' | 'row' | 'featured';
 }
 
-const { entries, pathPrefix, mode, meta } = Astro.props;
-const fallback = entries.find((entry) => entry.data.language === 'zh-CN') ?? entries[0];
-const hasZh = entries.some((entry) => entry.data.language === 'zh-CN');
-const hasEn = entries.some((entry) => entry.data.language === 'en');
+const { entries, pathPrefix, mode } = Astro.props;
+const lead = mode === 'featured';
 ---
 
 <div
 	data-content-group
-	data-has-zh={hasZh ? 'true' : undefined}
-	data-has-en={hasEn ? 'true' : undefined}
+	data-has-zh={entries.some(entry => entry.data.language === 'zh-CN') || undefined}
+	data-has-en={entries.some(entry => entry.data.language === 'en') || undefined}
 >
-	{entries.map((entry) => (
-		<div
-			data-content-version={entry.data.language === 'en' ? 'en' : 'zh'}
-			data-content-default={entry.id === fallback.id ? 'true' : undefined}
-			lang={entry.data.language}
+	{entries.map(({ id, data }) => (
+		<a
+			class:list={['entry', `entry-${mode}`]}
+			data-content-version={data.language === 'en' ? 'en' : 'zh'}
+			lang={data.language}
+			href={`${pathPrefix}/${id}/`}
 		>
-			{mode === 'compact' ? (
-				<a class="compact-entry" href={`${pathPrefix}/${entry.id}/`}>
-					<span class="entry-meta">
-						{meta === 'date' ? <LocalizedDate date={entry.data.pubDate} /> : entry.id}
-					</span>
-					<strong class="entry-title">{entry.data.title}</strong>
-					<small class="entry-summary">{entry.data.description}</small>
-				</a>
-			) : (
-				<a class="entry-row" href={`${pathPrefix}/${entry.id}/`}>
-					<span class="entry-row-date">
-						{meta === 'date' ? <LocalizedDate date={entry.data.pubDate} /> : entry.id}
-					</span>
-					<span class="entry-row-body">
-						<strong class="entry-title">{entry.data.title}</strong>
-						<small class="entry-summary">{entry.data.description}</small>
-						{entry.data.tags.length > 0 && (
-							<span
-								class="inline-tag-list"
-								aria-label="标签"
-								data-i18n-aria-label-zh="标签"
-								data-i18n-aria-label-en="Tags"
-							>
-								{entry.data.tags.map((tag) => <span>{tag}</span>)}
-							</span>
-						)}
-					</span>
-				</a>
-			)}
-		</div>
+			{lead && data.heroImage && <CoverImage src={data.heroImage} placement="listing" />}
+			<div class="entry-meta">
+				{lead && <span class="latest-label"><LocalizedText zh="最新文章" en="Latest article" /></span>}
+				<LocalizedDate date={data.pubDate} />
+			</div>
+			<div class="entry-copy">
+				{mode === 'compact'
+					? <h3 class="entry-title">{data.title}</h3>
+					: <h2 class="entry-title">{data.title}</h2>}
+				{mode !== 'compact' && <p class="entry-summary">{data.description}</p>}
+				{mode !== 'compact' && data.tags.length > 0 && (
+					<ul class="tag-list" aria-label="标签" data-i18n-aria-label-zh="标签" data-i18n-aria-label-en="Tags">
+						{data.tags.map(tag => <li>{tag}</li>)}
+					</ul>
+				)}
+			</div>
+		</a>
 	))}
 </div>

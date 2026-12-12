@@ -1,11 +1,6 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../");
 @import "./theme.css";
 @import "./base.css";
-@import "./transitions.css";
 @import "./utilities.css";
 @import "./components/nav.css";
-@import "./components/button.css";
-@import "./components/card.css";
-@import "./components/search.css";
-@import "./components/code.css";
-@import "./prose.css";
+@plugin "@iconify/tailwind4";

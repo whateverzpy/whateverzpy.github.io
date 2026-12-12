@@ -2,81 +2,112 @@
 import { getCollection } from 'astro:content';
 import LocalizedEntry from '../components/LocalizedEntry.astro';
 import LocalizedText from '../components/LocalizedText.astro';
+import MobiusStrip from '../components/MobiusStrip.astro';
+import ProfileLink from '../components/ProfileLink.astro';
 import Layout from '../layouts/Layout.astro';
+import '../styles/editorial.css';
+import { profile } from '../data/profile';
 import { groupLocalizedEntries } from '../utils/localizedContent';
 
-const blogPosts = groupLocalizedEntries(
-	(await getCollection('blog', ({ data }) => !data.draft))
-		.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()),
-).slice(0, 3);
-
-const docs = groupLocalizedEntries(
-	(await getCollection('docs', ({ data }) => !data.draft))
-		.sort((a, b) => a.id.localeCompare(b.id)),
-).slice(0, 3);
-
+const posts = groupLocalizedEntries(
+  (await getCollection('blog', ({ data }) => !data.draft))
+    .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()),
+).slice(0, 4);
+const history = [
+  { id: 'education', zh: '教育背景', en: 'Education', entries: profile.education },
+  { id: 'experience', zh: '工作经历', en: 'Experience', entries: profile.experience },
+];
 ---
-
 <Layout
-	title="ZlogPro"
-	description="ZlogPro 的博客文章与项目文档"
-	descriptionEn="Blog posts and project documentation from ZlogPro"
+  title={`${profile.name.zh} | ZlogPro`}
+  titleEn={`${profile.name.en} | ZlogPro`}
+  description={`${profile.name.zh}的个人主页、博客与文档`}
+  descriptionEn={`Personal profile, blog, and documentation by ${profile.name.en}`}
 >
-	<section class="hero-section">
-		<p class="page-kicker">Blog / Docs</p>
-		<h1 class="hero-heading">
-			<LocalizedText zh="记录想法、项目与学习笔记" en="Notes on ideas, projects, and learning" />
-		</h1>
-		<p class="page-description">
-			<LocalizedText
-				zh="Blog 用来沉淀阶段性的观察和文章，Docs 用来整理更稳定的说明、教程与参考材料。"
-				en="Blog collects evolving observations and essays, while Docs organizes durable guides, tutorials, and reference material."
-			/>
-		</p>
-		<div class="button-row">
-			<a class="button button-primary" href="/blog/">
-				<LocalizedText zh="阅读 Blog" en="Read Blog" />
-			</a>
-			<a class="button button-secondary" href="/docs/">
-				<LocalizedText zh="查看 Docs" en="View Docs" />
-			</a>
-		</div>
-	</section>
+  <div class="resume-page" data-pagefind-body data-pagefind-meta="category:Site" data-pagefind-filter="section:Site">
+    <header class="resume-hero">
+      <div class="resume-identity">
+        <h1 class="hero-heading" data-pagefind-meta="title">
+          <LocalizedText {...profile.name} />
+        </h1>
+        <p class="name-reading" data-pagefind-ignore="all">
+          <span lang="en" data-language-copy="zh">{profile.name.en}</span>
+          <span lang="zh-CN" data-language-copy="en">{profile.name.zh}</span>
+        </p>
+        <p class="resume-intro"><LocalizedText {...profile.introduction} /></p>
+        <div class="resume-links">
+          {profile.links.map(link => <ProfileLink {...link} />)}
+          <a href="/blog/">
+            <LocalizedText zh="阅读博客" en="Read the blog" />
+            <span class="icon-[tabler--arrow-right] shrink-0 size-4" aria-hidden="true"></span>
+          </a>
+        </div>
+      </div>
+      <MobiusStrip />
+    </header>
 
-	<section
-		class="category-grid"
-		aria-label="内容分类"
-		data-i18n-aria-label-zh="内容分类"
-		data-i18n-aria-label-en="Content sections"
-	>
-		<section class="category-panel">
-			<div class="section-heading-row">
-				<div>
-					<p class="page-kicker">Blog</p>
-					<h2 class="section-heading"><LocalizedText zh="最新文章" en="Latest posts" /></h2>
-				</div>
-				<a class="text-link" href="/blog/"><LocalizedText zh="全部文章" en="All posts" /></a>
-			</div>
-			<div class="compact-entry-list">
-				{blogPosts.map((group) => (
-					<LocalizedEntry entries={group.entries} pathPrefix="/blog" mode="compact" meta="date" />
-				))}
-			</div>
-		</section>
+    {history.filter(section => section.entries.length).map(({ id, zh, en, entries }) => (
+      <section class="resume-section" id={id}>
+        <h2><LocalizedText zh={zh} en={en} /></h2>
+        <div>
+          {entries.map((entry, index) => (
+            <div class="resume-record flex items-start gap-3 sm:gap-5">
+              {entry.logo && <img class="resume-record-logo" src={entry.logo} alt="" width="72" height="72" loading={id === 'education' && index === 0 ? 'eager' : 'lazy'} decoding="async" />}
+              <div class="min-w-0 flex-1">
+                <div class="resume-record-heading">
+                  <h3><LocalizedText {...entry.organization} /></h3>
+                  <p class="resume-period">{entry.period}</p>
+                </div>
+                <p class="resume-organization"><LocalizedText {...entry.title} /></p>
+                {(entry.description.zh || entry.description.en) && <p><LocalizedText {...entry.description} /></p>}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    ))}
 
-		<section class="category-panel">
-			<div class="section-heading-row">
-				<div>
-					<p class="page-kicker">Docs</p>
-					<h2 class="section-heading"><LocalizedText zh="文档入口" en="Documentation" /></h2>
-				</div>
-				<a class="text-link" href="/docs/"><LocalizedText zh="全部文档" en="All docs" /></a>
-			</div>
-			<div class="compact-entry-list">
-				{docs.map((group) => (
-					<LocalizedEntry entries={group.entries} pathPrefix="/docs" mode="compact" meta="id" />
-				))}
-			</div>
-		</section>
-	</section>
+    {profile.publications.length > 0 && <section class="resume-section" id="publications">
+      <h2><LocalizedText zh="发表论文" en="Publications" /></h2>
+      <div>
+        {profile.publications.map(paper => (
+          <article class="resume-record">
+            <h3>{paper.href ? <a href={paper.href}>{paper.title}<span class="icon-[tabler--arrow-up-right] shrink-0 size-4" aria-hidden="true"></span></a> : paper.title}</h3>
+            <p>{paper.authors}</p>
+            <p class="resume-period">{paper.venue} · {paper.year}</p>
+          </article>
+        ))}
+      </div>
+    </section>}
+
+    {profile.projects.length > 0 && <section class="resume-section" id="projects">
+      <h2><LocalizedText zh="项目经历" en="Projects" /></h2>
+      <div>
+        {profile.projects.map(project => (
+          <div class="resume-record">
+            <h3>{project.href ? <a href={project.href}>{project.name}<span class="icon-[tabler--arrow-up-right] shrink-0 size-4" aria-hidden="true"></span></a> : project.name}</h3>
+            <p><LocalizedText {...project.description} /></p>
+            {!!project.stack?.length && <p class="resume-period">{project.stack.join(' / ')}</p>}
+          </div>
+        ))}
+      </div>
+    </section>}
+
+    {profile.skills.length > 0 && <section class="resume-section" id="skills">
+      <h2><LocalizedText zh="专业技能" en="Skills" /></h2>
+      <dl class="resume-skills">
+        {profile.skills.map(skill => (
+          <div><dt><LocalizedText {...skill.label} /></dt><dd>{skill.items.join(' · ')}</dd></div>
+        ))}
+      </dl>
+    </section>}
+
+    {posts.length > 0 && <section class="resume-section" id="writing" data-pagefind-ignore="all">
+      <h2><LocalizedText zh="近期写作" en="Recent writing" /></h2>
+      <div class="resume-writing">
+        {posts.map(group => <LocalizedEntry entries={group.entries} pathPrefix="/blog" mode="compact" />)}
+        <a class="text-link" href="/blog/"><LocalizedText zh="全部文章" en="All posts" /><span class="icon-[tabler--arrow-right] shrink-0 size-4" aria-hidden="true"></span></a>
+      </div>
+    </section>}
+  </div>
 </Layout>

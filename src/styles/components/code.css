@@ -1,13 +1,13 @@
 @layer components {
 	.prose-content .custom-html-block,
 	.prose-content .rounded-xl.border {
-		@apply rounded-lg border p-4;
+		@apply rounded-sm border p-4;
 		background: var(--site-muted);
 		border-color: var(--site-border);
 	}
 
 	.callout {
-		@apply my-6 rounded-lg border p-4 text-sm leading-6;
+		@apply my-6 rounded-sm border p-4 text-sm leading-6;
 		background: var(--site-muted);
 		border-color: var(--site-border);
 		color: var(--site-text);
@@ -28,43 +28,30 @@
 	}
 
 	.prose-content .code-block-shell {
-		@apply my-5 overflow-hidden rounded-lg border;
+		@apply my-5 overflow-hidden rounded-sm border;
 		background: var(--site-pre-bg);
 		border-color: var(--site-border);
 	}
 
 	.prose-content .code-block-header {
-		@apply flex min-h-10 items-center justify-between gap-3 border-b px-3;
+		@apply flex min-h-11 items-center justify-between gap-3 border-b pl-4 pr-1;
 		background: var(--site-muted);
 		border-color: var(--site-border);
 	}
 
 	.prose-content .code-block-language {
 		@apply truncate text-xs font-semibold;
-		color: var(--site-text-soft);
+		color: var(--site-text-muted);
 		font-family: var(--font-mono);
-		letter-spacing: 0.08em;
 	}
 
 	.prose-content .code-copy-button {
-		@apply inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition-colors;
-		background: var(--site-surface);
-		border-color: var(--site-border);
+		@apply inline-flex size-11 shrink-0 items-center justify-center;
 		color: var(--site-text-muted);
 	}
 
 	.prose-content .code-copy-button:hover {
-		background: var(--site-card-hover);
-		border-color: var(--site-border-strong);
-		color: var(--site-text);
-	}
-
-	.prose-content .code-copy-button[data-state="copied"] {
-		color: var(--site-text);
-	}
-
-	.prose-content .code-copy-button[data-state="error"] {
-		color: var(--site-text-muted);
+		color: var(--site-accent);
 	}
 
 	.prose-content .code-block-shell > pre {

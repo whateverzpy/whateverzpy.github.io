@@ -1,115 +1,102 @@
+/* Only the Latin subsets live here. Browsers request the external WOFF2 files
+   when the page uses that face and the matching local family is absent. */
+@font-face {
+	font-family: "STIX Two Text Web";
+	font-weight: 400 700;
+	font-display: swap;
+	src: url("https://cdn.jsdelivr.net/npm/@fontsource-variable/stix-two-text@5.3.1/files/stix-two-text-latin-wght-normal.woff2") format("woff2");
+}
+@font-face {
+	font-family: "STIX Two Text Web";
+	font-weight: 400;
+	font-style: italic;
+	font-display: swap;
+	src: url("https://cdn.jsdelivr.net/npm/@fontsource/stix-two-text@5.3.1/files/stix-two-text-latin-400-italic.woff2") format("woff2");
+}
+/* Fixed Source Sans cuts keep the intended weight in WebKit as well. */
+@font-face {
+	font-family: "Source Sans 3 Web";
+	font-weight: 400;
+	font-display: swap;
+	src: url("https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.3.2/files/source-sans-3-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Source Sans 3 Web";
+	font-weight: 600;
+	font-display: swap;
+	src: url("https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.3.2/files/source-sans-3-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Source Sans 3 Web";
+	font-style: italic;
+	font-display: swap;
+	src: url("https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.3.2/files/source-sans-3-latin-400-italic.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Maple Mono Web";
+	font-display: swap;
+	src: url("https://cdn.jsdelivr.net/npm/@fontsource/maple-mono@5.3.1/files/maple-mono-latin-400-normal.woff2") format("woff2");
+}
+
 @theme {
-	--font-sans: "Avenir Next", "Segoe UI Variable Text", "Inter", "Noto Sans", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei UI", system-ui, sans-serif;
-	--font-serif: "Source Serif 4", "Iowan Old Style", Baskerville, "Sitka Text", "Noto Serif", Georgia, "Source Han Serif SC", "Noto Serif CJK SC", "Noto Serif SC", "Songti SC", STSong, SimSun, serif;
-	--font-mono: "Maple Mono NF CN", "Maple Mono", "Cascadia Code", "Fira Code", "JetBrains Mono", "Sarasa Mono SC", "Noto Sans Mono CJK SC", "Source Han Mono SC", "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-	--radius-lg: 0.5rem;
-	--radius-xl: 0.5rem;
+	--font-serif: "STIX Two Text", "STIX Two Text Web", "Source Han Serif CN", "Source Han Serif SC", "Noto Serif CJK SC", "Noto Serif SC", "Iowan Old Style", "Palatino Linotype", Palatino, "Songti SC", STSong, SimSun, serif;
+	--font-sans: "Source Sans 3", "Source Sans 3 Web", "Source Han Sans CN", "Source Han Sans SC", "Noto Sans CJK SC", "Noto Sans SC", "Segoe UI Variable Text", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+	--font-mono: "Maple Mono NF CN", "Maple Mono", "Maple Mono CN", "Maple Mono Web", "Maple Mono Normal NF CN", "Cascadia Code", "Fira Code", "JetBrains Mono", "Sarasa Mono SC", "Noto Sans Mono CJK SC", "Source Han Mono SC", ui-monospace, Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace;
+}
+
+/* An explicit choice wins over the operating system, including before JS runs. */
+@custom-variant night {
+	&[data-theme="dark"] { @slot; }
+	@media (prefers-color-scheme: dark) {
+		&:not([data-theme]) { @slot; }
+	}
 }
 
 @layer base {
 	:root {
 		color-scheme: light;
-		--site-bg: #fbfbfa;
-		--site-surface: #ffffff;
-		--site-muted: #f5f5f3;
-		--site-border: #e4e4e0;
-		--site-border-strong: #cfcfca;
-		--site-text: #1d1d1f;
-		--site-text-muted: #636366;
-		--site-text-soft: #8a8a8e;
-		--site-code-bg: #f6f6f4;
-		--site-pre-bg: #f7f7f5;
-		--site-focus: #2f2f2f;
-		--site-selection-bg: #d9d9d4;
-		--site-card-hover: #fafafa;
-		--site-link-hover: #000000;
-		--site-primary-hover: #3a3a3c;
+		--site-bg: #fbfaf7;
+		--site-surface: #fff;
+		--site-muted: #f0f1ee;
+		--site-border: #d9dcd7;
+		--site-border-strong: #aeb8b9;
+		--site-text: #1d2527;
+		--site-text-muted: #536066;
+		--site-accent: #005375;
+		--site-accent-hover: #003c54;
+		--site-accent-soft: #e4eff3;
+		--site-accent-border: #85a8b6;
+		--site-code-bg: #edf0ef;
+		--site-pre-bg: #f5f6f5;
+		--site-focus: var(--site-accent);
+		--site-selection-bg: #cce2ec;
 		--site-success-bg: #f5f7f3;
 		--site-success-border: #d8ded1;
 		--site-warning-bg: #f8f6f0;
 		--site-warning-border: #e1dac9;
-		--site-target-bg: rgba(214, 203, 158, 0.28);
-		--site-target-ring: rgba(126, 111, 62, 0.2);
-	}
+		--site-target-bg: rgb(0 83 117 / 10%);
 
-	:root[data-theme="dark"] {
-		color-scheme: dark;
-		--site-bg: #111110;
-		--site-surface: #181817;
-		--site-muted: #222220;
-		--site-border: #30302c;
-		--site-border-strong: #46463f;
-		--site-text: #f1f1ee;
-		--site-text-muted: #b7b7ae;
-		--site-text-soft: #85857d;
-		--site-code-bg: #1e1e1b;
-		--site-pre-bg: #171716;
-		--site-focus: #e2e2d8;
-		--site-selection-bg: #3a3a34;
-		--site-card-hover: #1d1d1b;
-		--site-link-hover: #ffffff;
-		--site-primary-hover: #d5d5cb;
-		--site-success-bg: #1b211b;
-		--site-success-border: #344334;
-		--site-warning-bg: #252114;
-		--site-warning-border: #4b4125;
-		--site-target-bg: rgba(185, 171, 112, 0.18);
-		--site-target-ring: rgba(222, 208, 147, 0.18);
-	}
-
-	@media (prefers-color-scheme: dark) {
-		:root:not([data-theme]) {
+		@variant night {
 			color-scheme: dark;
-			--site-bg: #111110;
-			--site-surface: #181817;
-			--site-muted: #222220;
-			--site-border: #30302c;
-			--site-border-strong: #46463f;
-			--site-text: #f1f1ee;
-			--site-text-muted: #b7b7ae;
-			--site-text-soft: #85857d;
-			--site-code-bg: #1e1e1b;
-			--site-pre-bg: #171716;
-			--site-focus: #e2e2d8;
-			--site-selection-bg: #3a3a34;
-			--site-card-hover: #1d1d1b;
-			--site-link-hover: #ffffff;
-			--site-primary-hover: #d5d5cb;
+			--site-bg: #171c1e;
+			--site-surface: #22292b;
+			--site-muted: #2a3234;
+			--site-border: #384245;
+			--site-border-strong: #64757a;
+			--site-text: #eceeea;
+			--site-text-muted: #b2bfc2;
+			--site-accent: #8dcde5;
+			--site-accent-hover: #bce6f4;
+			--site-accent-soft: #233c48;
+			--site-accent-border: #527889;
+			--site-code-bg: #283238;
+			--site-pre-bg: #1e2529;
+			--site-selection-bg: #2d5366;
 			--site-success-bg: #1b211b;
 			--site-success-border: #344334;
 			--site-warning-bg: #252114;
 			--site-warning-border: #4b4125;
-			--site-target-bg: rgba(185, 171, 112, 0.18);
-			--site-target-ring: rgba(222, 208, 147, 0.18);
-		}
-	}
-
-	@keyframes target-context-highlight {
-		0% {
-			background: var(--site-target-bg);
-			box-shadow: 0 0 0 0.45rem var(--site-target-ring);
-		}
-
-		72% {
-			background: var(--site-target-bg);
-			box-shadow: 0 0 0 0.18rem transparent;
-		}
-
-		100% {
-			background: transparent;
-			box-shadow: 0 0 0 0 transparent;
-		}
-	}
-
-	@keyframes target-anchor-highlight {
-		0% {
-			background: var(--site-target-bg);
-			box-shadow: 0 0 0 0.2rem var(--site-target-ring);
-		}
-
-		100% {
-			background: transparent;
-			box-shadow: 0 0 0 0 transparent;
+			--site-target-bg: rgb(129 197 227 / 14%);
 		}
 	}
 }

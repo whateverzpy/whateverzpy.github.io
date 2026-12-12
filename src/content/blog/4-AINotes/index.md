@@ -421,8 +421,8 @@ $$
 
 也可记作：
 
-- MAX 节点更新 $\alpha=\max(\alpha, 当前值)$。
-- MIN 节点更新 $\beta=\min(\beta, 当前值)$。
+- MAX 节点更新 $\alpha=\max(\alpha, \text{当前值})$。
+- MIN 节点更新 $\beta=\min(\beta, \text{当前值})$。
 - 一旦 $\alpha \ge \beta$，后续兄弟分支可剪。
 
 作答时必须写：
@@ -1091,7 +1091,7 @@ $$
 医学检测题模板：
 
 $$
-P(病|阳)=\frac{P(阳|病)P(病)}{P(阳|病)P(病)+P(阳|\neg病)P(\neg病)}
+P(\text{病}\mid\text{阳})=\frac{P(\text{阳}\mid\text{病})P(\text{病})}{P(\text{阳}\mid\text{病})P(\text{病})+P(\text{阳}\mid\neg\text{病})P(\neg\text{病})}
 $$
 
 注意：
@@ -1281,7 +1281,7 @@ $$
 形式：
 
 $$
-IF\ 条件\ THEN\ 结论/动作
+\text{IF 条件 THEN 结论/动作}
 $$
 
 例：

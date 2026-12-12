@@ -1,0 +1,38 @@
+---
+interface Props { hasCode: boolean }
+
+// Each stylesheet maps Unicode ranges to CDN-hosted WOFF2 subsets.
+const cdn = 'https://cdn.jsdelivr.net/npm/';
+const fonts = [
+	{
+		local: 'local("Source Han Serif CN"), local("Source Han Serif SC"), local("Noto Serif CJK SC"), local("Noto Serif SC")',
+		href: cdn + '@fontsource/noto-serif-sc@5.3.2/500.css',
+	},
+	{
+		local: 'local("Source Han Sans CN"), local("Source Han Sans SC"), local("Noto Sans CJK SC"), local("Noto Sans SC")',
+		href: cdn + '@fontsource/noto-sans-sc@5.3.2/400.css',
+	},
+];
+// Regular Maple Mono supplies Latin ligatures. NF CN covers Han and terminal symbols.
+if (Astro.props.hasCode) fonts.push({
+	local: 'local("MapleMono-NF-CN-Regular"), local("Maple Mono NF CN Regular")',
+	href: cdn + 'maplemono-normal-nf-cn@1.0.0/regular.css',
+});
+---
+
+<script is:inline define:vars={{ fonts }}>
+	// Skip the large CJK range maps when the corresponding face is installed.
+	for (const { local, href } of fonts) {
+		const load = () => {
+			const link = document.createElement('link');
+			link.rel = 'stylesheet';
+			link.crossOrigin = 'anonymous';
+			link.fetchPriority = 'low';
+			link.href = href;
+			document.head.append(link);
+		};
+		if (window.FontFace) new FontFace('Local face', local).load().catch(load);
+		else load();
+	}
+</script>
+<noscript>{fonts.map(({ href }) => <link rel="stylesheet" href={href} crossorigin="anonymous" />)}</noscript>

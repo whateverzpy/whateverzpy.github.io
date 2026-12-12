@@ -1,0 +1,116 @@
+---
+title: "MDX Feature Test"
+description: "MDX 3 rendering examples covering Markdown, JSX, expressions, modules, component mapping and asynchronous content."
+pubDate: 2026-05-12
+updatedDate: 2026-11-22
+author: "Leo Zhu"
+tags:
+  - Astro
+  - MDX
+  - Components
+draft: false
+language: en
+translationKey: mdx-rendering-test
+---
+
+import Alert from "../../components/Alert.astro"
+import Card from "../../components/Card.astro"
+import Specimen from "../../components/MdxSpecimen.mdx"
+
+export const records = [{ name: "Markdown", pages: 2 }, { name: "MDX", pages: 3 }]
+export const options = { type: "info" }
+export const edition = await Promise.resolve("third edition")
+export const total = records.reduce((sum, record) => sum + record.pages, 0)
+export const Stamp = ({children, ...attrs}) => <strong {...attrs}>{children}</strong>
+export const Parts = { Stamp }
+export const mapped = { h3: ({children}) => <h4 data-mdx-mapped="heading">{children}</h4> }
+
+The [Markdown examples](/blog/test-en/) cover basic typography. MDX 3 compiles the props, expressions, imports and exports on this page so that their output is present in the initial HTML.
+
+## Markdown and GFM
+
+**Bold**, _italic_, ~~strikethrough~~ and `inline code` can share a paragraph with JSX. A [reference link][mdx] also works.
+
+[mdx]: https://mdxjs.com/docs/what-is-mdx/
+
+> A block quote outside a component can contain a list.
+>
+> 1. First item
+> 2. Second item
+
+- [x] Compiled task
+- [ ] Open task
+
+| Input | Result |
+| :--- | ---: |
+| Expression in a table cell | {total} |
+| Extended autolink | www.example.org |
+
+![Color swatch for the local MDX image path](./mdx-hero-test.png)
+
+## JSX elements, attributes and fragments
+
+<details open>
+  <summary>Inspect the nested JSX elements</summary>
+  <p>The boolean attribute opens this section. A self-closing tag ends the line.<br />The second line starts here.</p>
+</details>
+
+<>A fragment can hold a <Parts.Stamp data-mdx-kind="member">member component</Parts.Stamp> and an <Stamp>inline component</Stamp>.</>
+
+{/* This MDX comment should be absent from the rendered article. */}
+
+Escape a literal \< or \{ in prose, or write `<tag>{value}</tag>` as code. Use explicit links such as [MDX](https://mdxjs.com/) and fences for code blocks.
+
+## Expressions and ESM
+
+The inline expression evaluates to **{total}**. A module-level await produces **{edition}**. Optional chaining with a nullish fallback gives {records.at(-1)?.name ?? "unknown"}. The frontmatter title is “{frontmatter.title}”.
+
+<ol data-mdx-list="records">
+{records.map(({name, pages}) => <li key={name}>{name} · {pages}</li>)}
+</ol>
+
+{total === 5 ? <Stamp data-mdx-state="ready">Five pages are ready</Stamp> : null}
+
+## Astro components, spread props and slots
+
+<Alert {...options}>The spread prop renders this paragraph as an informational note.</Alert>
+
+<Card title="Markdown inside a component">
+
+The slot contains **emphasized text**.
+
+- A slot item
+- Another item
+
+</Card>
+
+## Imported MDX, default layout and component mapping
+
+<Specimen label="Mapped heading" components={mapped}>
+
+The heading takes its text from the **passed prop**. This paragraph comes from the parent document.
+
+</Specimen>
+
+## Adjacent blocks and asynchronous expressions in MDX 3
+
+<div data-mdx-adjacent="before">First block</div>
+{<div data-mdx-adjacent="after">Adjacent expression</div>}
+
+<p data-mdx-await="value">{await Promise.resolve("The asynchronous expression has resolved")}</p>
+
+<p data-mdx-modern="value">{/[\p{Letter}&&\p{ASCII}]/v.test("A") && "ES2024 regular expression sets"}</p>
+
+## Fences, footnotes and math
+
+~~~tsx
+export const Example = () => <span>{1 + 2}</span>
+~~~
+
+This sentence has a footnote with a backlink.[^note] The same plugins also render the equation $a^2 + b^2 = c^2$.
+
+[^note]: A sample footnote in MDX.
+
+## Reproduce the checks
+
+From the project root, run `pnpm run build` and then `pnpm run test:content` to verify the HTML for this document in both collections. Run `pnpm run test:mdx` to exercise the installed compiler with its upstream tests for compilation, evaluation, invalid inputs and runtime options. [Official MDX tests](https://github.com/mdx-js/mdx/tree/3.1.1/packages/mdx/test)

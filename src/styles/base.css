@@ -2,10 +2,10 @@
 	html {
 		background: var(--site-bg);
 		font-family: var(--font-sans);
-		scroll-padding-top: 5.5rem;
+		scroll-padding-top: 1.5rem;
 		scrollbar-gutter: stable;
-		text-rendering: optimizeLegibility;
-		-webkit-font-smoothing: antialiased;
+		font-synthesis: weight;
+		-webkit-text-size-adjust: 100%;
 	}
 
 	body {
@@ -29,38 +29,48 @@
 		@apply max-w-full;
 	}
 
+	:where(button, summary) {
+		cursor: pointer;
+	}
+
+	pre, code, kbd, samp {
+		font-family: var(--font-mono);
+		font-variant-ligatures: common-ligatures contextual;
+		font-feature-settings: "calt", "liga";
+		letter-spacing: normal;
+		tab-size: 4;
+	}
+
+	h1, h2, h3, h4, h5, h6 {
+		font-family: var(--font-serif);
+		line-height: 1.35;
+		overflow-wrap: anywhere;
+		text-wrap: balance;
+	}
+
+	:where(time, .resume-period) {
+		font-variant-numeric: tabular-nums;
+	}
+
 	:focus-visible {
 		@apply outline-2 outline-offset-2;
 		outline-color: var(--site-focus);
 	}
+}
 
-	[data-language-copy="en"] {
-		display: none !important;
-	}
-
-	:root[data-language="en"] [data-language-copy="zh"] {
-		display: none !important;
-	}
-
-	:root[data-language="en"] [data-language-copy="en"] {
-		display: inline !important;
-	}
-
-	[data-content-version] {
+@layer utilities {
+	:root[data-language="zh"] [data-language-copy="en"],
+	:root[data-language="en"] [data-language-copy="zh"],
+	:root[data-language="zh"] [data-has-zh] > [data-content-version="en"],
+	:root[data-language="en"] [data-has-en] > [data-content-version="zh"] {
 		display: none;
 	}
+}
 
-	[data-content-version][data-content-default] {
-		display: block;
-	}
-
-	:root[data-language="zh"] [data-content-group][data-has-zh="true"] > [data-content-default],
-	:root[data-language="en"] [data-content-group][data-has-en="true"] > [data-content-default] {
-		display: none;
-	}
-
-	:root[data-language="zh"] [data-content-group][data-has-zh="true"] > [data-content-version="zh"],
-	:root[data-language="en"] [data-content-group][data-has-en="true"] > [data-content-version="en"] {
-		display: block;
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after {
+		animation: none !important;
+		transition: none !important;
+		scroll-behavior: auto !important;
 	}
 }

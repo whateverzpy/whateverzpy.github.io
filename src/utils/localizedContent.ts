@@ -48,3 +48,20 @@ export function selectLocalizedEntry<T extends LocalizedEntryShape>(
 ) {
 	return group.entries.find((entry) => entry.data.language === language) ?? group.fallback;
 }
+
+// Groups are in reading order. Resolve each neighbor once per translation.
+export function articlePaths<T extends LocalizedEntryShape>(groups: LocalizedEntryGroup<T>[]) {
+	return groups.flatMap(({ entries }, index) => {
+		const previous = groups[index - 1];
+		const next = groups[index + 1];
+		return entries.map(entry => ({
+			params: { id: entry.id },
+			props: {
+				entry,
+				alternate: entries.find(other => other.id !== entry.id),
+				previous: previous && selectLocalizedEntry(previous, entry.data.language),
+				next: next && selectLocalizedEntry(next, entry.data.language),
+			},
+		}));
+	});
+}
